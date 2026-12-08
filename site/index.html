@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FA Network</title>
-<meta name="claude:search" content="Prototyp serwisu FA Network, prywatnego klubu rodzinnego: wyszukiwarka ludzi, usług i potrzeb członków. Wpisujesz, czego szukasz, i widzisz wpisy w zakładkach Oferuję i Szukam z opisem, tagami i kontaktem. Ciemnoniebieskie tło z górami we mgle, białe karty wyników. Można dodać własny wpis.">
+<meta name="claude:search" content="Prototyp serwisu FA Network, prywatnego klubu rodzinnego: wyszukiwarka ludzi, usług i potrzeb członków. Wpisujesz, czego szukasz, i widzisz wpisy w zakładkach Oferuję i Szukam z opisem, tagami i kontaktem. Ciemnoniebieskie tło z górami we mgle, białe karty wyników. Formularz Dołącz pozwala dodać swój wpis i zdecydować, które dane są widoczne.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -54,9 +54,54 @@ body.res header{padding:26px 0 8px}
 body.res .logo{font-size:clamp(24px,3vw,36px)}
 body.res .club{margin-top:10px}
 body.res .tag{display:none}
-body.res .layer{transform:none;filter:none}
-body.res .layer>*{transform:none}
-body.home main{display:none}
+body.res .layer>*,body.join .layer>*{transform:none}
+body.home main,body.join main{display:none}
+body.join header{padding:26px 0 8px}
+body.join .logo{font-size:clamp(24px,3vw,36px)}
+body.join .club{margin-top:10px}
+body.join form.search,body.join .tag,body.join .acts{display:none}
+body:not(.join) #join{display:none}
+.float{transform:perspective(1600px) translate3d(var(--tx,0px),var(--ty,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.acts .all{margin:0}
+.all.solid{background:rgba(255,255,255,.92);color:var(--navy);border-color:#fff}
+.all.solid:hover{background:#fff}
+/* formularz zapisu */
+.join{padding-bottom:60px}
+.panel{max-width:640px;margin:18px auto 0;padding:clamp(22px,4vw,34px);border-radius:22px;background:rgba(9,28,72,.55);border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 80px rgba(0,8,30,.5),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+.panel h2{margin:0;font:500 24px/1.2 Montserrat,sans-serif;letter-spacing:.06em}
+.panel .lead{margin:6px 0 22px;font-size:14px;opacity:.8}
+.jf{display:grid;gap:18px}
+.fld{display:grid;gap:6px}
+.fld>span,.fld>label.lb{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600;letter-spacing:.04em;opacity:.9}
+.fld small{font-size:12px;opacity:.7;font-weight:400}
+.in,.chips{width:100%;font-size:16px;border:1px solid rgba(255,255,255,.6);border-radius:12px;padding:10px 13px;background:rgba(255,255,255,.94);color:var(--ink);outline:0}
+.in:focus,.chips:focus-within{border-color:#fff;box-shadow:0 0 0 3px rgba(143,182,255,.55)}
+textarea.in{resize:vertical;min-height:70px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:46px;padding:6px 8px;cursor:text}
+.chips input{flex:1;min-width:120px;border:0;outline:0;background:none;font-size:16px;color:var(--ink);padding:4px 5px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);color:#1c2f52;border-radius:999px;padding:3px 4px 3px 11px;font-size:14px;font-weight:500}
+.chip button{width:24px;height:24px;border:0;border-radius:50%;background:none;color:#1c2f52;cursor:pointer;font-size:16px;line-height:1}
+.chip button:hover{background:#c4d6ee}
+.sw{display:inline-flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;white-space:nowrap;user-select:none}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{position:relative;width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.25);transition:background .2s;flex:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+i{background:#4f8df0}
+.sw input:checked+i::after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:3px solid #8fb6ff;outline-offset:2px}
+.hr{height:1px;background:rgba(255,255,255,.18);margin:4px 0}
+.info{display:flex;gap:10px;font-size:13px;line-height:1.5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;margin:0;opacity:.95}
+.info svg{flex:none;margin-top:2px}
+.jerr{color:#ffd1c7;font-size:14px;min-height:1em;margin:0}
+.jbtns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.jbtns button{min-height:46px;border-radius:999px;padding:0 24px;font-weight:600;cursor:pointer}
+.ghost{background:none;border:1px solid rgba(255,255,255,.45);color:#fff}
+.ghost:hover{background:rgba(255,255,255,.1)}
+.prim{background:#fff;border:0;color:var(--navy)}
+.prim:hover{background:#e7efff}
+.okbar{background:rgba(255,255,255,.95);color:var(--navy);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;margin:10px 0 0}
 @media(hover:none),(pointer:coarse){body.home .layer{animation:float 9s ease-in-out infinite}}
 @keyframes float{0%,100%{transform:translate3d(0,0,0) rotateX(0) rotateY(0)}33%{transform:translate3d(4px,-6px,0) rotateX(2deg) rotateY(-3deg)}66%{transform:translate3d(-4px,3px,0) rotateX(-1.5deg) rotateY(2.5deg)}}
 main{padding-bottom:60px}
@@ -130,8 +175,8 @@ main.wrap{max-width:1100px}
 .ct{padding-left:18px;font-size:13.5px;gap:4px}.ct svg{width:16px;height:16px}
 .msg{min-height:36px;font-size:13px;padding:0 15px}
 @media(max-width:1000px){.card{grid-template-columns:140px minmax(0,1fr);row-gap:8px}.tags{grid-column:2;max-width:none}.ct{grid-column:1/-1;border-left:0;border-top:1px solid #cdd6e3;padding:10px 0 2px 8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
-@media(max-width:600px){form.search{padding-left:14px}.go{padding:0 16px}.card{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px}.txt{border:0;padding:0}.tags{grid-column:1}.tags{grid-column:1/-1}.tabs button{padding:12px 16px}.two{grid-template-columns:1fr}.club{letter-spacing:.22em;gap:10px}}
-@media(prefers-reduced-motion:reduce){body.home .layer{animation:none;transform:none}.bg{transform:none}}
+@media(max-width:600px){.row{grid-template-columns:1fr;gap:8px}.jbtns button{flex:1}form.search{padding-left:14px}.go{padding:0 16px}.card{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px}.txt{border:0;padding:0}.tags{grid-column:1}.tags{grid-column:1/-1}.tabs button{padding:12px 16px}.two{grid-template-columns:1fr}.club{letter-spacing:.22em;gap:10px}}
+@media(prefers-reduced-motion:reduce){body.home .layer{animation:none;transform:none}.bg,.float{transform:none}}
 </style>
 </head>
 <body class="home">
@@ -146,41 +191,52 @@ main.wrap{max-width:1100px}
     <button class="go">Szukaj</button>
   </form>
   <p class="tag">ZNAJDŹ LUDZI, ODKRYJ MOŻLIWOŚCI, BUDUJ RELACJE</p>
-  <button type="button" class="all" id="all">POKAŻ WSZYSTKICH <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <div class="acts">
+    <button type="button" class="all" id="all">POKAŻ WSZYSTKICH <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="all solid" id="joinBtn">DOŁĄCZ</button>
+  </div>
 </div></header>
 
-<main class="wrap">
-  <div class="sum"><div id="sumTxt"></div><button class="add" id="addBtn">+ Dodaj wpis</button></div>
+<main class="wrap float" id="main">
+  <div class="sum"><div id="sumTxt"></div><button class="add" id="addBtn">+ Dołącz do sieci</button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="okbar"></div>
   <div id="out"></div>
-  <p class="note">FA Network v0.4 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
+  <p class="note">FA Network v0.5 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
 </main>
 
-<dialog id="dlg">
-  <form id="af" method="dialog" novalidate>
-    <h2>Dodaj wpis</h2>
-    <div class="seg" role="radiogroup" aria-label="Rodzaj wpisu">
-      <label><input type="radio" name="type" value="offer" checked> Oferuję</label>
-      <label><input type="radio" name="type" value="seek"> Szukam</label>
-    </div>
-    <label class="f">Imię i nazwisko<input name="name" maxlength="60" autocomplete="name"></label>
-    <label class="chk"><input type="checkbox" name="hide"> Nie pokazuj mojego imienia i nazwiska na liście</label>
-    <label class="f">Tytuł<input name="title" maxlength="80" placeholder="np. Fotograf rodzinny"></label>
-    <label class="f">Opis<textarea name="desc" rows="3" maxlength="300" placeholder="Krótko: co oferujesz albo czego szukasz"></textarea></label>
-    <div class="two">
-      <label class="f">Kategoria<select name="cat" id="catSel"></select></label>
-      <label class="f">Miasto<input name="city" maxlength="40" placeholder="np. Katowice"></label>
-    </div>
-    <label class="f">Tagi (po przecinku)<input name="tags" maxlength="120" placeholder="np. zdjęcia, sesje, śluby"></label>
-    <div class="two">
-      <label class="f">Telefon<input name="phone" type="tel" maxlength="20"></label>
-      <label class="f">E-mail<input name="email" type="email" maxlength="80"></label>
-    </div>
-    <label class="f">Jak można się ze mną kontaktować<select name="mode"><option value="show">Pokaż mój telefon i e-mail</option><option value="form">Tylko przez formularz (dane ukryte)</option></select></label>
-    <p class="err" id="err" role="alert"></p>
-    <div class="btns"><button type="button" class="cancel" id="cancel">Anuluj</button><button class="save">Zapisz wpis</button></div>
-  </form>
-</dialog>
+<section class="wrap join float" id="join" aria-labelledby="jt">
+  <div class="panel">
+    <h2 id="jt">Dołącz do FA Network</h2>
+    <p class="lead">Powiedz innym członkom klubu, w czym możesz pomóc. Sam decydujesz, co będzie widoczne.</p>
+    <form class="jf" id="jf" novalidate>
+      <div class="fld"><label class="lb" for="jname">Imię i nazwisko</label>
+        <div class="row"><input class="in" id="jname" name="name" maxlength="60" autocomplete="name">
+        <label class="sw"><input type="checkbox" name="showName" checked><i></i>Pokazuj na liście</label></div></div>
+      <div class="fld"><span><label for="specIn">Specjalizacja</label><small id="specCnt">0/3</small></span>
+        <div class="chips" id="specBox"><input id="specIn" placeholder="np. ortopeda, wpisz i naciśnij Enter" maxlength="40"></div>
+        <small>Maksymalnie 3. To będzie główny napis Twojego wpisu.</small></div>
+      <div class="fld"><span><label for="tagIn">Tagi</label><small id="tagCnt">0/6</small></span>
+        <div class="chips" id="tagBox"><input id="tagIn" placeholder="np. urazy sportowe, dzieci" maxlength="40"></div>
+        <small>Maksymalnie 6 słów, po których ktoś może Cię znaleźć.</small></div>
+      <div class="fld"><label class="lb" for="jdesc">Krótki opis <small>opcjonalnie</small></label>
+        <textarea class="in" id="jdesc" name="desc" rows="2" maxlength="300"></textarea></div>
+      <div class="fld"><label class="lb" for="jcity">Miasto <small>opcjonalnie</small></label>
+        <input class="in" id="jcity" name="city" maxlength="40"></div>
+      <div class="hr"></div>
+      <div class="fld"><label class="lb" for="jmail">E-mail <small>wymagany</small></label>
+        <div class="row"><input class="in" id="jmail" name="email" type="email" maxlength="80" autocomplete="email">
+        <label class="sw"><input type="checkbox" name="showEmail"><i></i>Pokaż publicznie</label></div></div>
+      <div class="fld"><label class="lb" for="jphone">Telefon <small>opcjonalnie</small></label>
+        <div class="row"><input class="in" id="jphone" name="phone" type="tel" maxlength="20" autocomplete="tel">
+        <label class="sw"><input type="checkbox" name="showPhone"><i></i>Pokaż publicznie</label></div></div>
+      <p class="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Jeśli nie pokażesz danych kontaktowych, przy Twoim wpisie pojawi się przycisk „Wyślij wiadomość”. Wiadomość przyjdzie na Twój e-mail, a adres pozostanie ukryty.</span></p>
+      <p class="jerr" id="jerr" role="alert"></p>
+      <div class="jbtns"><button type="button" class="ghost" id="jcancel">Anuluj</button><button class="prim">Dołącz</button></div>
+    </form>
+  </div>
+  <p class="note">Prototyp: wpis zapisuje się tylko w tej przeglądarce, a wysyłanie wiadomości zadziała po podłączeniu serwera.</p>
+</section>
 <dialog id="mdlg">
   <form id="mf" method="dialog" novalidate>
     <h2>Wyślij wiadomość</h2>
@@ -247,6 +303,8 @@ const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return A
 const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
 let mine=load();
 const all=()=>[...mine,...SAMPLE];
+const ttl=e=>e.spec&&e.spec.length?e.spec.join(' · '):e.title;
+const vis=(e,k)=>e[k]??(e.mode!=='form');
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -264,7 +322,7 @@ const stem=t=>t.length>=8?t.slice(0,-2):t.length>=5?t.slice(0,-1):t;
 function terms(q){return norm(q).split(/\s+/).filter(Boolean).map(stem)}
 function matches(e,ts){
   if(!ts.length) return true;
-  const hay=norm([e.hide?'':e.name,e.title,e.desc,e.city,e.tags.join(' '),CAT[e.cat]?.[0]].join(' '));
+  const hay=norm([e.hide?'':e.name,ttl(e),e.desc,e.city,e.tags.join(' '),CAT[e.cat]?.[0]].join(' '));
   return ts.every(t=>hay.includes(t));
 }
 function hl(text,ts){
@@ -281,11 +339,13 @@ function hl(text,ts){
 function card(e,ts){
   const c=CAT[e.cat]||CAT.other;
   const who=e.hide||!e.name?`<div class="who anon"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Członek klubu</b><span>dane ukryte</span></div>`:`<div class="who"><b>${hl(e.name,ts)}</b><span>${esc(e.city||'Członek klubu')}</span></div>`;
-  const ct=e.mode==='form'?`<button type="button" class="msg" data-msg="${esc(e.id)}">${I_ML}Wyślij wiadomość</button>`:[e.phone&&`<a href="tel:${esc(e.phone.replace(/\s/g,''))}">${I_PH}<span>${esc(e.phone)}</span></a>`,e.email&&`<a href="mailto:${esc(e.email)}">${I_ML}<span>${esc(e.email)}</span></a>`].filter(Boolean).join('');
+  const sp=vis(e,'showPhone')&&e.phone,se=vis(e,'showEmail')&&e.email,hidden=(e.phone&&!sp)||(e.email&&!se);
+  const ct=[sp&&`<a href="tel:${esc(e.phone.replace(/\s/g,''))}">${I_PH}<span>${esc(e.phone)}</span></a>`,se&&`<a href="mailto:${esc(e.email)}">${I_ML}<span>${esc(e.email)}</span></a>`,hidden&&`<button type="button" class="msg" data-msg="${esc(e.id)}">${I_ML}Wyślij wiadomość</button>`].filter(Boolean).join('');
+  const anon=e.hide||!e.name,sm=[e.spec?'':c[0],anon&&e.city?e.city:''].filter(Boolean).join(' · ');
   return `<article class="card">
     ${who}
-    <div class="txt"><h3>${hl(e.title,ts)}</h3><p>${hl(e.desc,ts)}</p><small>${esc(c[0])}${e.city&&!e.hide&&e.name?'':e.city?' · '+esc(e.city):''}</small></div>
-    <div class="tags">${e.tags.filter(Boolean).slice(0,4).map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <div class="txt"><h3>${hl(ttl(e),ts)}</h3>${e.desc?`<p>${hl(e.desc,ts)}</p>`:''}${sm?`<small>${esc(sm)}</small>`:''}</div>
+    <div class="tags">${(e.tags||[]).filter(Boolean).slice(0,6).map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="ct">${ct||'<span>Kontakt przez klub</span>'}${e.mine?`<button class="del" data-del="${esc(e.id)}">Usuń mój wpis</button>`:''}</div>
   </article>`;
 }
@@ -306,12 +366,11 @@ function render(){
 }
 function search(q){
   query=q.trim();$('q').value=query;
-  document.body.className='res';tab='all';render();
+  document.body.className='res';tab='all';$('okbar').innerHTML='';render();
   try{history.replaceState(null,'',query?'#'+encodeURIComponent(query).replace(/%20/g,'-'):'#wszystkie')}catch(e){}
 }
-function home(){query='';$('q').value='';document.body.className='home';$('clr').classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){};$('q').focus()}
+function home(){query='';$('q').value='';document.body.className='home';$('okbar').innerHTML='';$('clr').classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){};$('q').focus()}
 
-$('catSel').innerHTML=Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 
 $('sf').addEventListener('submit',ev=>{ev.preventDefault();search($('q').value)});
 $('q').addEventListener('input',()=>{$('clr').classList.toggle('on',!!$('q').value);if(document.body.className==='res'){query=$('q').value.trim();render()}});
@@ -325,20 +384,46 @@ $('out').addEventListener('click',ev=>{
   const d=ev.target.closest('[data-del]');if(d){mine=mine.filter(e=>e.id!==d.dataset.del);store(mine);render()}
 });
 
-const dlg=$('dlg'),af=$('af');
-$('addBtn').addEventListener('click',()=>{af.reset();$('err').textContent='';dlg.showModal()});
-$('cancel').addEventListener('click',()=>dlg.close());
-af.addEventListener('submit',ev=>{
+// Pola z „chipsami” (specjalizacja maks. 3, tagi maks. 6)
+function chipBox(boxId,cntId,max){
+  const box=$(boxId),inp=box.querySelector('input'),ph=inp.placeholder;let vals=[];
+  function draw(){
+    box.querySelectorAll('.chip').forEach(c=>c.remove());
+    vals.forEach((v,i)=>inp.insertAdjacentHTML('beforebegin',`<span class="chip">${esc(v)}<button type="button" data-i="${i}" aria-label="Usuń ${esc(v)}">×</button></span>`));
+    $(cntId).textContent=vals.length+'/'+max;
+    inp.placeholder=vals.length>=max?'Limit osiągnięty':ph;inp.readOnly=vals.length>=max;
+  }
+  function add(raw){raw.split(',').map(x=>x.trim()).filter(Boolean).forEach(v=>{if(vals.length<max&&!vals.some(x=>norm(x)===norm(v))) vals.push(v.slice(0,40))});inp.value='';draw()}
+  inp.addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'||ev.key===','){ev.preventDefault();add(inp.value)}
+    else if(ev.key==='Backspace'&&!inp.value&&vals.length){vals.pop();draw()}
+  });
+  inp.addEventListener('blur',()=>{if(inp.value.trim()) add(inp.value)});
+  box.addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(b){vals.splice(+b.dataset.i,1);draw()}inp.focus()});
+  return {get(){if(inp.value.trim()) add(inp.value);return vals.slice()},reset(){vals=[];inp.value='';draw()}};
+}
+const spec=chipBox('specBox','specCnt',3),tagsBox=chipBox('tagBox','tagCnt',6),jf=$('jf');
+function openJoin(){
+  jf.reset();spec.reset();tagsBox.reset();$('jerr').textContent='';
+  document.body.className='join';window.scrollTo(0,0);
+  try{history.replaceState(null,'','#dolacz')}catch(e){}
+  setTimeout(()=>$('jname').focus(),50);
+}
+$('joinBtn').addEventListener('click',openJoin);
+$('addBtn').addEventListener('click',openJoin);
+$('jcancel').addEventListener('click',home);
+jf.addEventListener('submit',ev=>{
   ev.preventDefault();
-  const f=new FormData(af),g=k=>String(f.get(k)||'').trim();
-  if(!g('title')){$('err').textContent='Wpisz tytuł.';return}
-  if(!g('name')){$('err').textContent='Wpisz imię i nazwisko (możesz je ukryć na liście).';return}
-  if(g('mode')==='form'&&!g('email')){$('err').textContent='Przy kontakcie przez formularz podaj e-mail: tam trafią wiadomości (nie będzie widoczny).';return}
-  if(!g('phone')&&!g('email')){$('err').textContent='Podaj telefon albo e-mail, żeby można było się z Tobą skontaktować.';return}
-  if(g('email')&&!/^\S+@\S+\.\S+$/.test(g('email'))){$('err').textContent='Sprawdź adres e-mail.';return}
-  const e={id:'m'+Date.now(),mine:true,type:g('type')||'offer',cat:g('cat')||'other',title:g('title'),desc:g('desc'),city:g('city'),tags:g('tags').split(',').map(s=>s.trim()).filter(Boolean),phone:g('phone'),email:g('email'),name:g('name'),hide:f.get('hide')==='on',mode:g('mode')||'show'};
-  mine.unshift(e);store(mine);dlg.close();
-  query='';$('q').value='';tab=e.type;document.body.className='res';render();
+  const f=new FormData(jf),g=k=>String(f.get(k)||'').trim(),err=t=>{$('jerr').textContent=t};
+  const sp=spec.get(),tg=tagsBox.get();
+  if(!g('name')) return err('Wpisz imię i nazwisko (możesz je ukryć na liście).');
+  if(!sp.length) return err('Dodaj przynajmniej jedną specjalizację.');
+  if(!/^\S+@\S+\.\S+$/.test(g('email'))) return err('Podaj poprawny adres e-mail.');
+  const e={id:'m'+Date.now(),mine:true,type:'offer',cat:'other',name:g('name'),hide:f.get('showName')!=='on',spec:sp,title:sp.join(' · '),tags:tg,desc:g('desc'),city:g('city'),email:g('email'),phone:g('phone'),showEmail:f.get('showEmail')==='on',showPhone:f.get('showPhone')==='on'};
+  mine.unshift(e);store(mine);
+  query='';$('q').value='';tab='offer';document.body.className='res';render();window.scrollTo(0,0);
+  $('okbar').innerHTML='<p class="okbar">Gotowe, Twój wpis jest na liście (na razie widzisz go tylko Ty, w tej przeglądarce).</p>';
+  try{history.replaceState(null,'','#wszystkie')}catch(e){}
 });
 
 // Formularz wiadomości (prototyp: bez serwera nic nie jest wysyłane)
@@ -346,7 +431,7 @@ const mdlg=$('mdlg'),mf=$('mf');
 function openMsg(id){
   const e=all().find(x=>x.id===id);if(!e) return;
   mf.reset();$('merr').textContent='';$('msend').disabled=false;
-  $('mto').textContent='Do: '+(e.hide||!e.name?'członek klubu':e.name)+' · '+e.title;
+  $('mto').textContent='Do: '+(e.hide||!e.name?'członek klubu':e.name)+' · '+ttl(e);
   mdlg.showModal();
 }
 $('mcancel').addEventListener('click',()=>mdlg.close());
@@ -364,8 +449,10 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hove
 let tx=0,ty=0,cx=0,cy=0,raf=0;
 function tick(){
   cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;
-  const on=document.body.className==='home';
-  layer.style.cssText=on?`--rx:${(-cy*7).toFixed(2)}deg;--ry:${(cx*9).toFixed(2)}deg;--tx:${(cx*16).toFixed(1)}px;--ty:${(cy*12).toFixed(1)}px`:'';
+  const v=document.body.className,k=v==='home'?1:.35;
+  const css=`--rx:${(-cy*7*k).toFixed(2)}deg;--ry:${(cx*9*k).toFixed(2)}deg;--tx:${(cx*16*k).toFixed(1)}px;--ty:${(cy*12*k).toFixed(1)}px`;
+  layer.style.cssText=css;
+  (v==='res'?$('main'):$('join')).style.cssText=css;
   bg.style.cssText=`--bx:${(-cx*12).toFixed(1)}px;--by:${(-cy*8).toFixed(1)}px`;
   raf=(Math.abs(tx-cx)+Math.abs(ty-cy)>.001)?requestAnimationFrame(tick):0;
 }
@@ -377,7 +464,8 @@ addEventListener('pointermove',ev=>{
 document.addEventListener('mouseleave',()=>{tx=0;ty=0;if(!raf) raf=requestAnimationFrame(tick)});
 
 const h=decodeURIComponent(location.hash.slice(1)||'');
-if(h) search(h==='wszystkie'?'':h.replace(/-/g,' '));
+if(h==='dolacz') openJoin();
+else if(h) search(h==='wszystkie'?'':h.replace(/-/g,' '));
 }
 </script>
 </body>
