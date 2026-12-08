@@ -71,9 +71,16 @@ main{padding-bottom:60px}
 .sec span{display:flex;align-items:center;gap:10px;background:rgba(10,40,95,.8);border-radius:14px;padding:10px 20px;font-weight:700}
 .sec::after{content:"";flex:1;height:1px;background:var(--line)}
 .list{display:grid;gap:8px;margin-top:10px}
-.card{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,auto) 250px;align-items:center;gap:22px;background:var(--card);color:var(--ink);border-radius:14px;padding:10px 22px 10px 10px;box-shadow:0 6px 22px rgba(0,10,40,.25)}
-.pic{width:120px;height:76px;border-radius:9px;display:grid;place-items:center;color:#fff}
-.pic svg{width:38px;height:38px}
+.card{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,auto) 250px;align-items:center;gap:22px;background:var(--card);color:var(--ink);border-radius:14px;padding:16px 22px;box-shadow:0 6px 22px rgba(0,10,40,.25)}
+.who{display:grid;gap:3px}
+.who b{font:600 17px/1.25 Montserrat,sans-serif;color:var(--navy)}
+.who span{font-size:13px;color:var(--muted)}
+.who.anon b{font-weight:500;color:#5a6a85;display:flex;align-items:center;gap:7px}
+.msg{display:inline-flex;align-items:center;gap:9px;justify-self:start;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.msg:hover{background:var(--navy2)}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:#33415c;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#0b2350}
+.ok{background:#eef3fb;border-radius:12px;padding:14px;font-size:14px;color:#24324a;margin:0}
 .txt{border-left:1px solid #cdd6e3;padding-left:22px}
 .txt h3{margin:0;font-size:19px;line-height:1.25;color:var(--navy)}
 .txt p{margin:3px 0 0;font-size:15px;color:#24324a}
@@ -107,8 +114,8 @@ dialog h2{margin:0;font:600 24px/1.2 Montserrat,sans-serif;color:var(--navy)}
 .btns button{min-height:46px;border-radius:999px;padding:0 22px;font-weight:600;cursor:pointer}
 .cancel{background:#fff;border:1px solid #c5d0e0;color:var(--ink)}
 .save{background:var(--navy);border:0;color:#fff}
-@media(max-width:1000px){.card{grid-template-columns:96px minmax(0,1fr);row-gap:10px}.pic{width:96px;height:72px}.tags{grid-column:2;max-width:none}.ct{grid-column:1/-1;border-left:0;border-top:1px solid #cdd6e3;padding:10px 0 2px 8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
-@media(max-width:600px){form.search{padding-left:14px}.go{padding:0 16px}.card{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px 14px 10px 10px}.pic{width:64px;height:64px}.pic svg{width:30px;height:30px}.txt{border:0;padding:0}.tags{grid-column:1/-1}.tabs button{padding:12px 16px}.two{grid-template-columns:1fr}.club{letter-spacing:.22em;gap:10px}}
+@media(max-width:1000px){.card{grid-template-columns:160px minmax(0,1fr);row-gap:10px}.tags{grid-column:2;max-width:none}.ct{grid-column:1/-1;border-left:0;border-top:1px solid #cdd6e3;padding:10px 0 2px 8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+@media(max-width:600px){form.search{padding-left:14px}.go{padding:0 16px}.card{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px}.txt{border:0;padding:0}.tags{grid-column:1}.tags{grid-column:1/-1}.tabs button{padding:12px 16px}.two{grid-template-columns:1fr}.club{letter-spacing:.22em;gap:10px}}
 @media(prefers-reduced-motion:reduce){body.home .layer{animation:none;transform:none}.bg{transform:none}}
 </style>
 </head>
@@ -131,7 +138,7 @@ dialog h2{margin:0;font:600 24px/1.2 Montserrat,sans-serif;color:var(--navy)}
   <div class="sum"><div id="sumTxt"></div><button class="add" id="addBtn">+ Dodaj wpis</button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="out"></div>
-  <p class="note">FA Network v0.3 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
+  <p class="note">FA Network v0.4 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
 </main>
 
 <dialog id="dlg">
@@ -141,6 +148,8 @@ dialog h2{margin:0;font:600 24px/1.2 Montserrat,sans-serif;color:var(--navy)}
       <label><input type="radio" name="type" value="offer" checked> Oferuję</label>
       <label><input type="radio" name="type" value="seek"> Szukam</label>
     </div>
+    <label class="f">Imię i nazwisko<input name="name" maxlength="60" autocomplete="name"></label>
+    <label class="chk"><input type="checkbox" name="hide"> Nie pokazuj mojego imienia i nazwiska na liście</label>
     <label class="f">Tytuł<input name="title" maxlength="80" placeholder="np. Fotograf rodzinny"></label>
     <label class="f">Opis<textarea name="desc" rows="3" maxlength="300" placeholder="Krótko: co oferujesz albo czego szukasz"></textarea></label>
     <div class="two">
@@ -152,8 +161,22 @@ dialog h2{margin:0;font:600 24px/1.2 Montserrat,sans-serif;color:var(--navy)}
       <label class="f">Telefon<input name="phone" type="tel" maxlength="20"></label>
       <label class="f">E-mail<input name="email" type="email" maxlength="80"></label>
     </div>
+    <label class="f">Jak można się ze mną kontaktować<select name="mode"><option value="show">Pokaż mój telefon i e-mail</option><option value="form">Tylko przez formularz (dane ukryte)</option></select></label>
     <p class="err" id="err" role="alert"></p>
     <div class="btns"><button type="button" class="cancel" id="cancel">Anuluj</button><button class="save">Zapisz wpis</button></div>
+  </form>
+</dialog>
+<dialog id="mdlg">
+  <form id="mf" method="dialog" novalidate>
+    <h2>Wyślij wiadomość</h2>
+    <p id="mto" style="margin:-6px 0 0;color:#4a5a75;font-size:14px"></p>
+    <div class="two">
+      <label class="f">Twoje imię<input name="from" maxlength="60" autocomplete="name"></label>
+      <label class="f">Twój e-mail lub telefon<input name="reply" maxlength="80"></label>
+    </div>
+    <label class="f">Wiadomość<textarea name="text" rows="4" maxlength="1000"></textarea></label>
+    <p class="err" id="merr" role="alert"></p>
+    <div class="btns"><button type="button" class="cancel" id="mcancel">Zamknij</button><button class="save" id="msend">Wyślij</button></div>
   </form>
 </dialog>
 
@@ -175,6 +198,9 @@ const IC={
  other:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>'};
 const CAT={med:['Zdrowie','#1d4f9c','#2f7bd6'],law:['Prawo','#2b2f6b','#5157b8'],fin:['Finanse','#0f4a5a','#1f8aa3'],home:['Nieruchomości','#3a3f8f','#6a74d8'],tools:['Usługi domowe','#3b4a5e','#6d84a3'],edu:['Edukacja','#4b2f7a','#8a62c9'],photo:['Foto i wideo','#123d6b','#3a7fc4'],car:['Motoryzacja','#22313f','#4f6a85'],food:['Gastronomia','#7a3b1d','#c4723e'],it:['IT i technologia','#0d3b66','#2f80c9'],sport:['Sport i wyjazdy','#14507a','#4aa0d8'],family:['Rodzina i dzieci','#2d5b85','#6fa6d6'],other:['Inne','#36475f','#7189ab']};
 
+// przykładowe, zmyślone osoby
+const NAMES=['Tomasz Wójcik','Marta Kowalczyk','Piotr Zieliński','Anna Lewandowska','Kamil Nowak','Joanna Mazur','Ewa Krawczyk','Michał Kaczmarek','Paweł Grabowski','Katarzyna Pawlak','Agnieszka Dudek','Robert Wróbel','Łukasz Jabłoński','Bartek Michalski','Magdalena Król','Adam Sikora','Karolina Baran','Daniel Szymański','Natalia Górska','Iwona Rutkowska','Krzysztof Malinowski','Sebastian Ostrowski'];
+const HIDE=[2,8,16],FORM=[2,5,10,16,19];
 const SAMPLE=[
 ['offer','med','Ortopeda – chirurg urazowy','Konsultacje ortopedyczne, leczenie urazów sportowych, diagnostyka i operacje.','Katowice','ortopedia,urazy sportowe,chirurgia','+48 500 100 201','ortopeda@przyklad.pl'],
 ['offer','med','Ortopeda sportowy','Profilaktyka i leczenie kontuzji, powrót do aktywności, konsultacje dla dzieci i młodzieży.','Gliwice','ortopedia,sport,rehabilitacja,dzieci','+48 500 100 202','sport.ortopeda@przyklad.pl'],
@@ -198,7 +224,7 @@ const SAMPLE=[
 ['seek','edu','Szukam korepetytora z angielskiego','Dla syna, 2 klasa liceum, 2 razy w tygodniu, najlepiej online.','online','korepetycje,angielski,dzieci','+48 500 100 220',''],
 ['seek','sport','Szukam ekipy na wyjazd narciarski','Szukamy 1–2 rodzin z dziećmi na wspólny wyjazd w ferie (Dolomity).','','narty,wyjazdy,góry,dzieci','','ferie@przyklad.pl'],
 ['seek','tools','Szukam elektryka do remontu','Wymiana instalacji w mieszkaniu 60 m², termin styczeń.','Gliwice','elektryk,remont','+48 500 100 222','']
-].map((r,i)=>({id:'s'+i,type:r[0],cat:r[1],title:r[2],desc:r[3],city:r[4],tags:r[5].split(','),phone:r[6],email:r[7]}));
+].map((r,i)=>({id:'s'+i,type:r[0],cat:r[1],title:r[2],desc:r[3],city:r[4],tags:r[5].split(','),phone:r[6],email:r[7],name:NAMES[i]||'',hide:HIDE.includes(i),mode:FORM.includes(i)?'form':'show'}));
 
 const KEY='fa-network-entries-v1';
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
@@ -222,7 +248,7 @@ const stem=t=>t.length>=8?t.slice(0,-2):t.length>=5?t.slice(0,-1):t;
 function terms(q){return norm(q).split(/\s+/).filter(Boolean).map(stem)}
 function matches(e,ts){
   if(!ts.length) return true;
-  const hay=norm([e.title,e.desc,e.city,e.tags.join(' '),CAT[e.cat]?.[0]].join(' '));
+  const hay=norm([e.hide?'':e.name,e.title,e.desc,e.city,e.tags.join(' '),CAT[e.cat]?.[0]].join(' '));
   return ts.every(t=>hay.includes(t));
 }
 function hl(text,ts){
@@ -238,10 +264,11 @@ function hl(text,ts){
 }
 function card(e,ts){
   const c=CAT[e.cat]||CAT.other;
-  const ct=[e.phone&&`<a href="tel:${esc(e.phone.replace(/\s/g,''))}">${I_PH}<span>${esc(e.phone)}</span></a>`,e.email&&`<a href="mailto:${esc(e.email)}">${I_ML}<span>${esc(e.email)}</span></a>`].filter(Boolean).join('');
+  const who=e.hide||!e.name?`<div class="who anon"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Członek klubu</b><span>dane ukryte</span></div>`:`<div class="who"><b>${hl(e.name,ts)}</b><span>${esc(e.city||'Członek klubu')}</span></div>`;
+  const ct=e.mode==='form'?`<button type="button" class="msg" data-msg="${esc(e.id)}">${I_ML}Wyślij wiadomość</button>`:[e.phone&&`<a href="tel:${esc(e.phone.replace(/\s/g,''))}">${I_PH}<span>${esc(e.phone)}</span></a>`,e.email&&`<a href="mailto:${esc(e.email)}">${I_ML}<span>${esc(e.email)}</span></a>`].filter(Boolean).join('');
   return `<article class="card">
-    <div class="pic" style="background:linear-gradient(135deg,${c[1]},${c[2]})" title="${esc(c[0])}">${ico(e.cat,38)}</div>
-    <div class="txt"><h3>${hl(e.title,ts)}</h3><p>${hl(e.desc,ts)}</p><small>${esc(c[0])}${e.city?' · '+esc(e.city):''}</small></div>
+    ${who}
+    <div class="txt"><h3>${hl(e.title,ts)}</h3><p>${hl(e.desc,ts)}</p><small>${esc(c[0])}${e.city&&!e.hide&&e.name?'':e.city?' · '+esc(e.city):''}</small></div>
     <div class="tags">${e.tags.filter(Boolean).slice(0,4).map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="ct">${ct||'<span>Kontakt przez klub</span>'}${e.mine?`<button class="del" data-del="${esc(e.id)}">Usuń mój wpis</button>`:''}</div>
   </article>`;
@@ -278,6 +305,7 @@ $('all').addEventListener('click',()=>search(''));
 $('tabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
 $('out').addEventListener('click',ev=>{
   const t=ev.target.closest('[data-tag]');if(t){search(t.dataset.tag);window.scrollTo({top:0,behavior:'smooth'});return}
+  const m=ev.target.closest('[data-msg]');if(m){openMsg(m.dataset.msg);return}
   const d=ev.target.closest('[data-del]');if(d){mine=mine.filter(e=>e.id!==d.dataset.del);store(mine);render()}
 });
 
@@ -288,11 +316,30 @@ af.addEventListener('submit',ev=>{
   ev.preventDefault();
   const f=new FormData(af),g=k=>String(f.get(k)||'').trim();
   if(!g('title')){$('err').textContent='Wpisz tytuł.';return}
+  if(!g('name')){$('err').textContent='Wpisz imię i nazwisko (możesz je ukryć na liście).';return}
+  if(g('mode')==='form'&&!g('email')){$('err').textContent='Przy kontakcie przez formularz podaj e-mail: tam trafią wiadomości (nie będzie widoczny).';return}
   if(!g('phone')&&!g('email')){$('err').textContent='Podaj telefon albo e-mail, żeby można było się z Tobą skontaktować.';return}
   if(g('email')&&!/^\S+@\S+\.\S+$/.test(g('email'))){$('err').textContent='Sprawdź adres e-mail.';return}
-  const e={id:'m'+Date.now(),mine:true,type:g('type')||'offer',cat:g('cat')||'other',title:g('title'),desc:g('desc'),city:g('city'),tags:g('tags').split(',').map(s=>s.trim()).filter(Boolean),phone:g('phone'),email:g('email')};
+  const e={id:'m'+Date.now(),mine:true,type:g('type')||'offer',cat:g('cat')||'other',title:g('title'),desc:g('desc'),city:g('city'),tags:g('tags').split(',').map(s=>s.trim()).filter(Boolean),phone:g('phone'),email:g('email'),name:g('name'),hide:f.get('hide')==='on',mode:g('mode')||'show'};
   mine.unshift(e);store(mine);dlg.close();
   query='';$('q').value='';tab=e.type;document.body.className='res';render();
+});
+
+// Formularz wiadomości (prototyp: bez serwera nic nie jest wysyłane)
+const mdlg=$('mdlg'),mf=$('mf');
+function openMsg(id){
+  const e=all().find(x=>x.id===id);if(!e) return;
+  mf.reset();$('merr').textContent='';$('msend').disabled=false;
+  $('mto').textContent='Do: '+(e.hide||!e.name?'członek klubu':e.name)+' · '+e.title;
+  mdlg.showModal();
+}
+$('mcancel').addEventListener('click',()=>mdlg.close());
+mf.addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const f=new FormData(mf),g=k=>String(f.get(k)||'').trim();
+  if(!g('from')||!g('reply')||!g('text')){$('merr').textContent='Uzupełnij wszystkie pola.';return}
+  $('merr').innerHTML='<span class="ok" style="display:block">To jest prototyp: wiadomość <b>nie została wysłana</b>. Wysyłanie zadziała po podłączeniu serwera.</span>';
+  $('msend').disabled=true;
 });
 
 // Warstwa 3D: napisy i wyszukiwarka unoszą się nad górami i lekko podążają za myszą
