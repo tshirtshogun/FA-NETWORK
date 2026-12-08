@@ -28,7 +28,11 @@ button,input,select,textarea{font:inherit}
 header{display:grid;justify-items:center;text-align:center;perspective:1100px}
 .layer{display:grid;justify-items:center;width:100%;transform-style:preserve-3d;transform:translate3d(var(--tx,0px),var(--ty,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform;filter:drop-shadow(0 26px 30px rgba(0,8,30,.45))}
 .layer>*{transform:translateZ(var(--z,0px))}
-.layer .logo{--z:60px}.layer .club{--z:45px}.layer form.search{--z:80px}.layer .tag{--z:35px}
+.layer .logo{--z:60px}.layer .club{--z:45px}.layer form.search{--z:80px}.layer .tag{--z:35px}.layer .all{--z:50px}
+.all{display:inline-flex;align-items:center;gap:10px;margin-top:26px;min-height:40px;padding:0 20px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(8,28,70,.22);color:#fff;font:500 11px/1 Montserrat,sans-serif;letter-spacing:.28em;padding-left:calc(20px + .28em);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .25s,border-color .25s}
+.all:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.75)}
+.all svg{transition:transform .25s}.all:hover svg{transform:translateX(3px)}
+body.res .all{display:none}
 .logo{font:500 clamp(30px,4.4vw,56px)/1 Montserrat,sans-serif;letter-spacing:.09em;margin:0;padding-left:.09em;text-shadow:0 2px 24px rgba(0,10,40,.35);cursor:pointer}
 .club{display:flex;align-items:center;gap:16px;font:500 clamp(10px,1vw,13px)/1 Montserrat,sans-serif;letter-spacing:.45em;margin:14px 0 0;padding-left:.45em;white-space:nowrap;opacity:.92}
 .club::before,.club::after{content:"";width:clamp(24px,4vw,56px);height:1px;background:var(--line)}
@@ -120,13 +124,14 @@ dialog h2{margin:0;font:600 24px/1.2 Montserrat,sans-serif;color:var(--navy)}
     <button class="go">Szukaj</button>
   </form>
   <p class="tag">ZNAJDŹ LUDZI, ODKRYJ MOŻLIWOŚCI, BUDUJ RELACJE</p>
+  <button type="button" class="all" id="all">POKAŻ WSZYSTKICH <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div></header>
 
 <main class="wrap">
   <div class="sum"><div id="sumTxt"></div><button class="add" id="addBtn">+ Dodaj wpis</button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="out"></div>
-  <p class="note">FA Network v0.2 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
+  <p class="note">FA Network v0.3 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
 </main>
 
 <dialog id="dlg">
@@ -269,6 +274,7 @@ $('sf').addEventListener('submit',ev=>{ev.preventDefault();search($('q').value)}
 $('q').addEventListener('input',()=>{$('clr').classList.toggle('on',!!$('q').value);if(document.body.className==='res'){query=$('q').value.trim();render()}});
 $('clr').addEventListener('click',()=>{$('q').value='';if(document.body.className==='res'){query='';render()};$('clr').classList.remove('on');$('q').focus()});
 $('logo').addEventListener('click',home);
+$('all').addEventListener('click',()=>search(''));
 $('tabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
 $('out').addEventListener('click',ev=>{
   const t=ev.target.closest('[data-tag]');if(t){search(t.dataset.tag);window.scrollTo({top:0,behavior:'smooth'});return}
