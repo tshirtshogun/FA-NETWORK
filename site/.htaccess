@@ -1,0 +1,4 @@
+# FA Network: wyłącza przekierowanie z nadrzędnego folderu familyadventure.site
+# (reguły mod_rewrite z folderu wyżej nie są dziedziczone, gdy tu włączony jest RewriteEngine)
+RewriteEngine On
+DirectoryIndex index.html
