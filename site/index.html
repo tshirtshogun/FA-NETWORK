@@ -226,6 +226,7 @@ const SAMPLE=[
 ['seek','sport','Szukam ekipy na wyjazd narciarski','Szukamy 1–2 rodzin z dziećmi na wspólny wyjazd w ferie (Dolomity).','','narty,wyjazdy,góry,dzieci','','ferie@przyklad.pl'],
 ['seek','tools','Szukam elektryka do remontu','Wymiana instalacji w mieszkaniu 60 m², termin styczeń.','Gliwice','elektryk,remont','+48 500 100 222','']
 ].map((r,i)=>({id:'s'+i,type:r[0],cat:r[1],title:r[2],desc:r[3],city:r[4],tags:r[5].split(','),phone:r[6],email:r[7],name:NAMES[i]||'',hide:HIDE.includes(i),mode:FORM.includes(i)?'form':'show'}));
+SAMPLE.unshift({id:'s-bomb',type:'offer',cat:'other',name:'Bombardino',hide:false,mode:'show',title:'Detektyw',desc:'Dyskretne sprawy rodzinne i biznesowe. Ustalam, wyjaśniam, odzyskuję.',city:'',tags:['wymuszenia','haracz'],phone:'+48 500 000 007',email:'bombardino@gmail.com'});
 
 const KEY='fa-network-entries-v1';
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
