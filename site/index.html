@@ -204,7 +204,9 @@ const I_SR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 
 let query='',tab='all';
 
-function terms(q){return norm(q).split(/\s+/).filter(Boolean)}
+// rdzeń słowa: obcina końcówkę, żeby „ortopeda” znalazło też „ortopedy” i „ortopedia”
+const stem=t=>t.length>=8?t.slice(0,-2):t.length>=5?t.slice(0,-1):t;
+function terms(q){return norm(q).split(/\s+/).filter(Boolean).map(stem)}
 function matches(e,ts){
   if(!ts.length) return true;
   const hay=norm([e.title,e.desc,e.city,e.tags.join(' '),CAT[e.cat]?.[0]].join(' '));
