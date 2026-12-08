@@ -26,14 +26,12 @@ LAYOUT: start = logo + pole wyszukiwania na środku; wyniki = kompaktowy nagłó
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background:#08193b}
-.bg{position:fixed;inset:-3%;z-index:-2;background:#08193b url(bg.jpg) center/cover;transform:translate3d(var(--bx,0px),var(--by,0px),0) scale(1.02);will-change:transform}
+.bg{position:fixed;left:0;right:0;top:-2vh;height:134vh;z-index:-2;background:#08193b url(bg.jpg) center top/cover;transform:translate3d(0,var(--by,0px),0);will-change:transform}
 .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(5,18,48,0) 0,rgba(5,18,48,.18) 55%,rgba(5,18,48,.5) 100%)}
 button,input,select,textarea{font:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{display:grid;justify-items:center;text-align:center;perspective:1100px}
-.layer{display:grid;justify-items:center;width:100%;transform-style:preserve-3d;transform:translate3d(var(--tx,0px),var(--ty,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform;filter:drop-shadow(0 26px 30px rgba(0,8,30,.45))}
-.layer>*{transform:translateZ(var(--z,0px))}
-.layer .logo{--z:60px}.layer .club{--z:45px}.layer form.search{--z:80px}.layer .tag{--z:35px}.layer .all{--z:50px}
+header{display:grid;justify-items:center;text-align:center}
+.layer{display:grid;justify-items:center;width:100%;transform:translate3d(0,var(--ty,0px),0);will-change:transform;filter:drop-shadow(0 26px 30px rgba(0,8,30,.45))}
 .all{display:inline-flex;align-items:center;gap:10px;margin-top:26px;min-height:40px;padding:0 20px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(8,28,70,.22);color:#fff;font:500 11px/1 Montserrat,sans-serif;letter-spacing:.28em;padding-left:calc(20px + .28em);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .25s,border-color .25s}
 .all:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.75)}
 .all svg{transition:transform .25s}.all:hover svg{transform:translateX(3px)}
@@ -59,14 +57,12 @@ body.res header{padding:26px 0 8px}
 body.res .logo{font-size:clamp(24px,3vw,36px)}
 body.res .club{margin-top:10px}
 body.res .tag{display:none}
-body.res .layer>*,body.join .layer>*{transform:none}
 body.home main,body.join main{display:none}
 body.join header{padding:26px 0 8px}
 body.join .logo{font-size:clamp(24px,3vw,36px)}
 body.join .club{margin-top:10px}
 body.join form.search,body.join .tag,body.join .acts{display:none}
 body:not(.join) #join{display:none}
-.float{transform:perspective(1600px) translate3d(var(--tx,0px),var(--ty,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
 .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
 .acts .all{margin:0}
 .all.solid{background:rgba(255,255,255,.92);color:var(--navy);border-color:#fff}
@@ -108,7 +104,7 @@ textarea.in{resize:vertical;min-height:70px}
 .prim:hover{background:#e7efff}
 .okbar{background:rgba(255,255,255,.95);color:var(--navy);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;margin:10px 0 0}
 @media(hover:none),(pointer:coarse){body.home .layer{animation:float 9s ease-in-out infinite}}
-@keyframes float{0%,100%{transform:translate3d(0,0,0) rotateX(0) rotateY(0)}33%{transform:translate3d(4px,-6px,0) rotateX(2deg) rotateY(-3deg)}66%{transform:translate3d(-4px,3px,0) rotateX(-1.5deg) rotateY(2.5deg)}}
+@keyframes float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-8px,0)}}
 main{padding-bottom:60px}
 .sum{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 12px;font-size:18px}
 .sum q{font-weight:700;quotes:"„" "”"}
@@ -181,7 +177,7 @@ main.wrap{max-width:1100px}
 .msg{min-height:36px;font-size:13px;padding:0 15px}
 @media(max-width:1000px){.card{grid-template-columns:140px minmax(0,1fr);row-gap:8px}.tags{grid-column:2;max-width:none}.ct{grid-column:1/-1;border-left:0;border-top:1px solid #cdd6e3;padding:10px 0 2px 8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 @media(max-width:600px){.row{grid-template-columns:1fr;gap:8px}.jbtns button{flex:1}form.search{padding-left:14px}.go{padding:0 16px}.card{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px}.txt{border:0;padding:0}.tags{grid-column:1}.tags{grid-column:1/-1}.tabs button{padding:12px 16px}.two{grid-template-columns:1fr}.club{letter-spacing:.22em;gap:10px}}
-@media(prefers-reduced-motion:reduce){body.home .layer{animation:none;transform:none}.bg,.float{transform:none}}
+@media(prefers-reduced-motion:reduce){body.home .layer{animation:none;transform:none}.bg{transform:none}}
 </style>
 </head>
 <body class="home">
@@ -202,15 +198,15 @@ main.wrap{max-width:1100px}
   </div>
 </div></header>
 
-<main class="wrap float" id="main">
+<main class="wrap" id="main">
   <div class="sum"><div id="sumTxt"></div><button class="add" id="addBtn">+ Dołącz do sieci</button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="okbar"></div>
   <div id="out"></div>
-  <p class="note">FA Network v0.5 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
+  <p class="note">FA Network v0.6 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
 </main>
 
-<section class="wrap join float" id="join" aria-labelledby="jt">
+<section class="wrap join" id="join" aria-labelledby="jt">
   <div class="panel">
     <h2 id="jt">Dołącz do FA Network</h2>
     <p class="lead">Powiedz innym członkom klubu, w czym możesz pomóc. Sam decydujesz, co będzie widoczne.</p>
@@ -448,25 +444,27 @@ mf.addEventListener('submit',ev=>{
   $('msend').disabled=true;
 });
 
-// Warstwa 3D: napisy i wyszukiwarka unoszą się nad górami i lekko podążają za myszą
+// Głębia: tło (góry) i warstwa z treścią poruszają się niezależnie, tylko w pionie.
+// Strona główna: lekki ruch góra-dół za myszą. Wyniki i formularz: przy przewijaniu góry przesuwają się wolniej niż treść.
 const layer=$('layer'),bg=$('bg');
 const calm=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');
-let tx=0,ty=0,cx=0,cy=0,raf=0;
+let ty=0,cy=0,raf=0;
 function tick(){
-  cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;
-  const v=document.body.className,k=v==='home'?1:.35;
-  const css=`--rx:${(-cy*7*k).toFixed(2)}deg;--ry:${(cx*9*k).toFixed(2)}deg;--tx:${(cx*16*k).toFixed(1)}px;--ty:${(cy*12*k).toFixed(1)}px`;
-  layer.style.cssText=css;
-  (v==='res'?$('main'):$('join')).style.cssText=css;
-  bg.style.cssText=`--bx:${(-cx*12).toFixed(1)}px;--by:${(-cy*8).toFixed(1)}px`;
-  raf=(Math.abs(tx-cx)+Math.abs(ty-cy)>.001)?requestAnimationFrame(tick):0;
+  cy+=(ty-cy)*.08;
+  const home=document.body.className==='home';
+  const sy=home?0:Math.min(scrollY*.12,innerHeight*.3);
+  layer.style.setProperty('--ty',home?(cy*14).toFixed(1)+'px':'0px');
+  bg.style.setProperty('--by',(home?-cy*10:-sy).toFixed(1)+'px');
+  raf=Math.abs(ty-cy)>.001?requestAnimationFrame(tick):0;
 }
+const kick=()=>{if(!raf&&!calm.matches) raf=requestAnimationFrame(tick)};
 addEventListener('pointermove',ev=>{
-  if(calm.matches||!fine.matches) return;
-  tx=ev.clientX/innerWidth*2-1;ty=ev.clientY/innerHeight*2-1;
-  if(!raf) raf=requestAnimationFrame(tick);
+  if(!fine.matches||document.body.className!=='home') return;
+  ty=ev.clientY/innerHeight*2-1;kick();
 });
-document.addEventListener('mouseleave',()=>{tx=0;ty=0;if(!raf) raf=requestAnimationFrame(tick)});
+addEventListener('scroll',kick,{passive:true});
+document.addEventListener('mouseleave',()=>{ty=0;kick()});
+new MutationObserver(()=>{ty=0;cy=0;kick()}).observe(document.body,{attributes:true,attributeFilter:['class']});
 
 const h=decodeURIComponent(location.hash.slice(1)||'');
 if(h==='dolacz') openJoin();
