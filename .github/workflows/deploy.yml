@@ -1,5 +1,7 @@
 name: Wdrożenie na serwer (FTP)
 
+# Hosting: Cyberfolks. Najprościej: osobne konto FTP z katalogiem domowym
+# public_html/familyadventure.site/network – wtedy FTP_DIR nie jest potrzebny.
 # Wysyła zawartość folderu site/ na serwer do katalogu /network
 # po każdym pushu na gałąź main albo ręcznie (zakładka Actions → Run workflow).
 on:
@@ -24,7 +26,7 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
         run: |
           if [ -z "$FTP_SERVER" ]; then
-            echo "Brak sekretów FTP – pomijam wdrożenie. Ustaw FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_DIR."
+            echo "Brak sekretów FTP – pomijam wdrożenie. Ustaw FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (FTP_DIR opcjonalnie)."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -37,7 +39,7 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_DIR }}
+          server-dir: ${{ secrets.FTP_DIR || './' }}
           local-dir: ./site/
           protocol: ftps
           security: loose

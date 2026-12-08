@@ -16,10 +16,10 @@ Wymagane sekrety (Settings → Secrets and variables → Actions):
 
 | Sekret | Przykład |
 |---|---|
-| `FTP_SERVER` | `ftp.familyadventure.site` |
+| `FTP_SERVER` | serwer FTP z panelu Cyberfolks (ten sam co dla sweesound.com) |
 | `FTP_USERNAME` | login FTP |
 | `FTP_PASSWORD` | hasło FTP |
-| `FTP_DIR` | `/public_html/network/` (ze znakiem `/` na końcu) |
+| `FTP_DIR` | opcjonalnie; pomiń, jeśli konto FTP ma katalog domowy ustawiony na folder `network` |
 
 Jeśli serwer nie obsługuje FTPS, zmień w workflow `protocol: ftps` na `protocol: ftp`.
 
