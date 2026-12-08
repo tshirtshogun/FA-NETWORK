@@ -234,6 +234,7 @@ main.wrap{max-width:1100px}
         <div class="row"><input class="in" id="jphone" name="phone" type="tel" maxlength="20" autocomplete="tel">
         <label class="sw"><input type="checkbox" name="showPhone"><i></i>Pokaż publicznie</label></div></div>
       <p class="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Jeśli nie pokażesz danych kontaktowych, przy Twoim wpisie pojawi się przycisk „Wyślij wiadomość”. Wiadomość przyjdzie na Twój e-mail, a adres pozostanie ukryty.</span></p>
+      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <p class="jerr" id="jerr" role="alert"></p>
       <div class="jbtns"><button type="button" class="ghost" id="jcancel">Anuluj</button><button class="prim">Dołącz</button></div>
     </form>
@@ -249,6 +250,7 @@ main.wrap{max-width:1100px}
       <label class="f">Twój e-mail lub telefon<input name="reply" maxlength="80"></label>
     </div>
     <label class="f">Wiadomość<textarea name="text" rows="4" maxlength="1000"></textarea></label>
+    <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <p class="err" id="merr" role="alert"></p>
     <div class="btns"><button type="button" class="cancel" id="mcancel">Zamknij</button><button class="save" id="msend">Wyślij</button></div>
   </form>
@@ -306,7 +308,19 @@ const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return A
 const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
 const split=a=>(a||[]).flatMap(x=>String(x).split(/[,;]/)).map(x=>x.trim()).filter(Boolean);
 let mine=load().map(e=>({...e,tags:split(e.tags),...(e.spec?{spec:split(e.spec).slice(0,3)}:{})}));
-const all=()=>[...mine,...SAMPLE];
+// Adres aplikacji Google Apps Script (arkusz „FA Network – baza członków”). Pusty = tryb prototypu (dane przykładowe + zapis w przeglądarce).
+const API='';
+let remote=null;
+const all=()=>remote?remote:[...mine,...SAMPLE];
+async function api(body){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});
+  const j=await r.json();if(!j.ok) throw new Error(j.error||'Błąd serwera');return j;
+}
+async function loadRemote(){
+  if(!API) return;
+  try{const r=await fetch(API+'?action=list');const j=await r.json();if(j.ok){remote=j.entries;if(document.body.className==='res') render()}}
+  catch(e){console.warn('FA Network: nie udało się pobrać listy',e)}
+}
 const ttl=e=>e.spec&&e.spec.length?e.spec.join(' · '):e.title;
 const vis=(e,k)=>e[k]??(e.mode!=='form');
 
@@ -343,7 +357,7 @@ function hl(text,ts){
 function card(e,ts){
   const c=CAT[e.cat]||CAT.other;
   const who=`<div class="who">${e.hide||!e.name?'':`<b>${hl(e.name,ts)}</b>`}${e.city?`<span>${esc(e.city)}</span>`:''}</div>`;
-  const sp=vis(e,'showPhone')&&e.phone,se=vis(e,'showEmail')&&e.email,hidden=(e.phone&&!sp)||(e.email&&!se);
+  const sp=vis(e,'showPhone')&&e.phone,se=vis(e,'showEmail')&&e.email,hidden=e.canMessage??((e.phone&&!sp)||(e.email&&!se));
   const ct=[sp&&`<a href="tel:${esc(e.phone.replace(/\s/g,''))}">${I_PH}<span>${esc(e.phone)}</span></a>`,se&&`<a href="mailto:${esc(e.email)}">${I_ML}<span>${esc(e.email)}</span></a>`,hidden&&`<button type="button" class="msg" data-msg="${esc(e.id)}">${I_ML}Wyślij wiadomość</button>`].filter(Boolean).join('');
   const sm=e.spec?'':c[0];
   return `<article class="card">
@@ -427,17 +441,21 @@ jf.addEventListener('submit',ev=>{
   if(!sp.length) return err('Dodaj przynajmniej jedną specjalizację.');
   if(!/^\S+@\S+\.\S+$/.test(g('email'))) return err('Podaj poprawny adres e-mail.');
   const e={id:'m'+Date.now(),mine:true,type:'offer',cat:'other',name:g('name'),hide:f.get('showName')!=='on',spec:sp,title:sp.join(' · '),tags:tg,desc:g('desc'),city:g('city'),email:g('email'),phone:g('phone'),showEmail:f.get('showEmail')==='on',showPhone:f.get('showPhone')==='on'};
-  mine.unshift(e);store(mine);
-  query='';$('q').value='';tab='offer';document.body.className='res';render();window.scrollTo(0,0);
-  $('okbar').innerHTML='<p class="okbar">Gotowe, Twój wpis jest na liście (na razie widzisz go tylko Ty, w tej przeglądarce).</p>';
-  try{history.replaceState(null,'','#wszystkie')}catch(e){}
+  const done=t=>{query='';$('q').value='';tab='offer';document.body.className='res';render();window.scrollTo(0,0);
+    $('okbar').innerHTML='<p class="okbar">'+t+'</p>';try{history.replaceState(null,'','#wszystkie')}catch(x){}};
+  if(!API){mine.unshift(e);store(mine);return done('Gotowe, Twój wpis jest na liście (na razie widzisz go tylko Ty, w tej przeglądarce).')}
+  const btn=jf.querySelector('.prim');btn.disabled=true;err('Zapisuję…');
+  api({action:'add',website:g('website'),name:e.name,showName:!e.hide,spec:sp,tags:tg,desc:e.desc,city:e.city,email:e.email,phone:e.phone,showEmail:e.showEmail,showPhone:e.showPhone})
+    .then(async r=>{await loadRemote();done(r.status==='aktywny'?'Gotowe, Twój wpis jest na liście.':'Dziękujemy! Twój wpis pojawi się po akceptacji.')})
+    .catch(x=>err('Nie udało się zapisać: '+x.message))
+    .finally(()=>{btn.disabled=false});
 });
 
 // Formularz wiadomości (prototyp: bez serwera nic nie jest wysyłane)
 const mdlg=$('mdlg'),mf=$('mf');
 function openMsg(id){
   const e=all().find(x=>x.id===id);if(!e) return;
-  mf.reset();$('merr').textContent='';$('msend').disabled=false;
+  mf.reset();mf.dataset.id=id;$('merr').textContent='';$('msend').disabled=false;
   $('mto').textContent='Do: '+(e.hide||!e.name?'autor wpisu':e.name)+' · '+ttl(e);
   mdlg.showModal();
 }
@@ -446,8 +464,13 @@ mf.addEventListener('submit',ev=>{
   ev.preventDefault();
   const f=new FormData(mf),g=k=>String(f.get(k)||'').trim();
   if(!g('from')||!g('reply')||!g('text')){$('merr').textContent='Uzupełnij wszystkie pola.';return}
-  $('merr').innerHTML='<span class="ok" style="display:block">To jest prototyp: wiadomość <b>nie została wysłana</b>. Wysyłanie zadziała po podłączeniu serwera.</span>';
+  const ok=t=>{$('merr').innerHTML='<span class="ok" style="display:block">'+t+'</span>'};
   $('msend').disabled=true;
+  if(!API) return ok('To jest prototyp: wiadomość <b>nie została wysłana</b>. Wysyłanie zadziała po podłączeniu serwera.');
+  $('merr').textContent='Wysyłam…';
+  api({action:'message',id:mf.dataset.id,from:g('from'),reply:g('reply'),text:g('text'),website:g('website')})
+    .then(()=>ok('Wiadomość wysłana. Odbiorca dostanie ją na swój e-mail.'))
+    .catch(x=>{$('merr').textContent='Nie udało się wysłać: '+x.message;$('msend').disabled=false});
 });
 
 // Głębia: tło (góry) i warstwa z treścią poruszają się niezależnie, tylko w pionie.
@@ -472,6 +495,7 @@ addEventListener('scroll',kick,{passive:true});
 document.addEventListener('mouseleave',()=>{ty=0;kick()});
 new MutationObserver(()=>{ty=0;cy=0;kick()}).observe(document.body,{attributes:true,attributeFilter:['class']});
 
+loadRemote();
 const h=decodeURIComponent(location.hash.slice(1)||'');
 if(h==='dolacz') openJoin();
 else if(h) search(h==='wszystkie'?'':h.replace(/-/g,' '));
