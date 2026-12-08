@@ -85,6 +85,8 @@ textarea.in{resize:vertical;min-height:70px}
 .chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);color:#1c2f52;border-radius:999px;padding:3px 4px 3px 11px;font-size:14px;font-weight:500}
 .chip button{width:24px;height:24px;border:0;border-radius:50%;background:none;color:#1c2f52;cursor:pointer;font-size:16px;line-height:1}
 .chip button:hover{background:#c4d6ee}
+.cadd{flex:none;border:0;border-radius:999px;background:var(--navy);color:#fff;font-size:13px;font-weight:600;min-height:32px;padding:0 12px;cursor:pointer}
+.cadd:hover{background:var(--navy2)}
 .sw{display:inline-flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;white-space:nowrap;user-select:none}
 .sw input{position:absolute;opacity:0;width:1px;height:1px}
 .sw i{position:relative;width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.25);transition:background .2s;flex:none}
@@ -203,7 +205,7 @@ main.wrap{max-width:1100px}
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="okbar"></div>
   <div id="out"></div>
-  <p class="note">FA Network v0.6 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
+  <p class="note">FA Network v0.7 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
 </main>
 
 <section class="wrap join" id="join" aria-labelledby="jt">
@@ -215,11 +217,11 @@ main.wrap{max-width:1100px}
         <div class="row"><input class="in" id="jname" name="name" maxlength="60" autocomplete="name">
         <label class="sw"><input type="checkbox" name="showName" checked><i></i>Pokazuj na liście</label></div></div>
       <div class="fld"><span><label for="specIn">Specjalizacja</label><small id="specCnt">0/3</small></span>
-        <div class="chips" id="specBox"><input id="specIn" placeholder="np. ortopeda, wpisz i naciśnij Enter" maxlength="40"></div>
-        <small>Maksymalnie 3. To będzie główny napis Twojego wpisu.</small></div>
+        <div class="chips" id="specBox"><input id="specIn" placeholder="np. ortopeda" maxlength="120"><button type="button" class="cadd">+ Dodaj</button></div>
+        <small>Każdą specjalizację dodaj osobno: wpisz i naciśnij Enter albo przecinek. Maksymalnie 3, to będzie główny napis Twojego wpisu.</small></div>
       <div class="fld"><span><label for="tagIn">Tagi</label><small id="tagCnt">0/6</small></span>
-        <div class="chips" id="tagBox"><input id="tagIn" placeholder="np. urazy sportowe, dzieci" maxlength="40"></div>
-        <small>Maksymalnie 6 słów, po których ktoś może Cię znaleźć.</small></div>
+        <div class="chips" id="tagBox"><input id="tagIn" placeholder="np. streetwear" maxlength="160"><button type="button" class="cadd">+ Dodaj</button></div>
+        <small>Każdy tag dodaj osobno: wpisz i naciśnij Enter albo przecinek, pojawi się jako osobna pastylka. Maksymalnie 6.</small></div>
       <div class="fld"><label class="lb" for="jdesc">Krótki opis <small>opcjonalnie</small></label>
         <textarea class="in" id="jdesc" name="desc" rows="2" maxlength="300"></textarea></div>
       <div class="fld"><label class="lb" for="jcity">Miasto <small>opcjonalnie</small></label>
@@ -302,7 +304,8 @@ SAMPLE.unshift({id:'s-bomb',type:'offer',cat:'other',name:'Bombardino',hide:fals
 const KEY='fa-network-entries-v1';
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
 const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
-let mine=load();
+const split=a=>(a||[]).flatMap(x=>String(x).split(/[,;]/)).map(x=>x.trim()).filter(Boolean);
+let mine=load().map(e=>({...e,tags:split(e.tags),...(e.spec?{spec:split(e.spec).slice(0,3)}:{})}));
 const all=()=>[...mine,...SAMPLE];
 const ttl=e=>e.spec&&e.spec.length?e.spec.join(' · '):e.title;
 const vis=(e,k)=>e[k]??(e.mode!=='form');
@@ -339,14 +342,14 @@ function hl(text,ts){
 }
 function card(e,ts){
   const c=CAT[e.cat]||CAT.other;
-  const who=e.hide||!e.name?`<div class="who anon"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Członek klubu</b><span>dane ukryte</span></div>`:`<div class="who"><b>${hl(e.name,ts)}</b><span>${esc(e.city||'Członek klubu')}</span></div>`;
+  const who=`<div class="who">${e.hide||!e.name?'':`<b>${hl(e.name,ts)}</b>`}${e.city?`<span>${esc(e.city)}</span>`:''}</div>`;
   const sp=vis(e,'showPhone')&&e.phone,se=vis(e,'showEmail')&&e.email,hidden=(e.phone&&!sp)||(e.email&&!se);
   const ct=[sp&&`<a href="tel:${esc(e.phone.replace(/\s/g,''))}">${I_PH}<span>${esc(e.phone)}</span></a>`,se&&`<a href="mailto:${esc(e.email)}">${I_ML}<span>${esc(e.email)}</span></a>`,hidden&&`<button type="button" class="msg" data-msg="${esc(e.id)}">${I_ML}Wyślij wiadomość</button>`].filter(Boolean).join('');
-  const anon=e.hide||!e.name,sm=[e.spec?'':c[0],anon&&e.city?e.city:''].filter(Boolean).join(' · ');
+  const sm=e.spec?'':c[0];
   return `<article class="card">
     ${who}
     <div class="txt"><h3>${hl(ttl(e),ts)}</h3>${e.desc?`<p>${hl(e.desc,ts)}</p>`:''}${sm?`<small>${esc(sm)}</small>`:''}</div>
-    <div class="tags">${(e.tags||[]).filter(Boolean).slice(0,6).map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <div class="tags">${split(e.tags).slice(0,6).map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="ct">${ct||'<span>Kontakt przez klub</span>'}${e.mine?`<button class="del" data-del="${esc(e.id)}">Usuń mój wpis</button>`:''}</div>
   </article>`;
 }
@@ -392,14 +395,17 @@ function chipBox(boxId,cntId,max){
     box.querySelectorAll('.chip').forEach(c=>c.remove());
     vals.forEach((v,i)=>inp.insertAdjacentHTML('beforebegin',`<span class="chip">${esc(v)}<button type="button" data-i="${i}" aria-label="Usuń ${esc(v)}">×</button></span>`));
     $(cntId).textContent=vals.length+'/'+max;
-    inp.placeholder=vals.length>=max?'Limit osiągnięty':ph;inp.readOnly=vals.length>=max;
+    inp.placeholder=vals.length>=max?'Limit osiągnięty':ph;inp.readOnly=vals.length>=max;box.querySelector('.cadd').hidden=vals.length>=max;
   }
-  function add(raw){raw.split(',').map(x=>x.trim()).filter(Boolean).forEach(v=>{if(vals.length<max&&!vals.some(x=>norm(x)===norm(v))) vals.push(v.slice(0,40))});inp.value='';draw()}
+  function add(raw){raw.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).forEach(v=>{if(vals.length<max&&!vals.some(x=>norm(x)===norm(v))) vals.push(v.slice(0,40))});inp.value='';draw()}
   inp.addEventListener('keydown',ev=>{
     if(ev.key==='Enter'||ev.key===','){ev.preventDefault();add(inp.value)}
     else if(ev.key==='Backspace'&&!inp.value&&vals.length){vals.pop();draw()}
   });
+  inp.addEventListener('input',()=>{if(/[,;\n]/.test(inp.value)){const parts=inp.value.split(/[,;\n]/),rest=parts.pop();add(parts.join(','));inp.value=rest.trimStart()}});
   inp.addEventListener('blur',()=>{if(inp.value.trim()) add(inp.value)});
+  inp.addEventListener('paste',ev=>{const t=(ev.clipboardData||{}).getData?.('text')||'';if(/[,;\n]/.test(t)){ev.preventDefault();add(inp.value+','+t)}});
+  box.querySelector('.cadd').addEventListener('click',ev=>{ev.stopPropagation();add(inp.value);inp.focus()});
   box.addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(b){vals.splice(+b.dataset.i,1);draw()}inp.focus()});
   return {get(){if(inp.value.trim()) add(inp.value);return vals.slice()},reset(){vals=[];inp.value='';draw()}};
 }
@@ -432,7 +438,7 @@ const mdlg=$('mdlg'),mf=$('mf');
 function openMsg(id){
   const e=all().find(x=>x.id===id);if(!e) return;
   mf.reset();$('merr').textContent='';$('msend').disabled=false;
-  $('mto').textContent='Do: '+(e.hide||!e.name?'członek klubu':e.name)+' · '+ttl(e);
+  $('mto').textContent='Do: '+(e.hide||!e.name?'autor wpisu':e.name)+' · '+ttl(e);
   mdlg.showModal();
 }
 $('mcancel').addEventListener('click',()=>mdlg.close());
