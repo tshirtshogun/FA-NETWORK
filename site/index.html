@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FA Network</title>
+<meta name="claude:search" content="Prototyp serwisu FA Network, prywatnego klubu rodzinnego: wyszukiwarka ludzi, usług i potrzeb członków. Wpisujesz, czego szukasz, i widzisz wpisy w zakładkach Oferuję i Szukam z opisem, tagami i kontaktem. Ciemnoniebieskie tło z górami we mgle, białe karty wyników. Można dodać własny wpis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: spokojny, elegancki, prywatny klub; mało kolorów, dużo powietrza.
+IDEA: wyszukiwarka jak szczyt nad mgłą: jedno pole, z którego widać całą sieć ludzi.
+PICTURE: zdjęcie gór na całym ekranie; na nim jasne karty wyników.
+COLOUR and TYPE: granat nocy #0b2350, biel kart, akcent lodowy błękit #cfe0f5; Montserrat w logo, Inter w treści.
+LAYOUT: start = logo + pole wyszukiwania na środku; wyniki = kompaktowy nagłówek, zakładki, lista kart do 1240px.
+*/
+:root{color-scheme:light dark;--navy:#0b2350;--navy2:#123a7a;--ink:#0d1b33;--muted:#4a5a75;--card:rgba(255,255,255,.95);--chip:#dbe6f4;--line:rgba(255,255,255,.55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background:#08193b url(bg.jpg) center/cover fixed}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,18,48,.15),rgba(5,18,48,.05) 40%,rgba(5,18,48,.45));pointer-events:none;z-index:-1}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:grid;justify-items:center;text-align:center;transition:padding .5s ease}
+.logo{font:600 clamp(40px,7.5vw,92px)/1 Montserrat,sans-serif;letter-spacing:.04em;margin:0;text-shadow:0 4px 30px rgba(0,10,40,.45);cursor:pointer}
+.club{display:flex;align-items:center;gap:18px;font:500 clamp(13px,1.7vw,21px)/1 Montserrat,sans-serif;letter-spacing:.32em;margin:16px 0 0;white-space:nowrap}
+.club::before,.club::after{content:"";width:clamp(30px,7vw,96px);height:1px;background:var(--line)}
+.tag{font:500 clamp(12px,1.3vw,16px)/1.4 Montserrat,sans-serif;letter-spacing:.2em;margin:22px 0 0;opacity:.95}
+form.search{display:flex;align-items:center;gap:8px;width:min(880px,100%);margin-top:28px;background:#fff;border-radius:999px;padding:8px 8px 8px 22px;box-shadow:0 14px 40px rgba(0,12,45,.35)}
+form.search svg{flex:none;color:var(--navy)}
+form.search input{flex:1;border:0;outline:0;background:none;color:var(--ink);font-size:clamp(16px,1.6vw,20px);padding:12px 6px}
+form.search input::placeholder{color:#55627a}
+.x{flex:none;width:44px;height:44px;border:0;background:none;color:#344563;border-radius:50%;cursor:pointer;display:none}
+.x.on{display:grid;place-items:center}
+.go{flex:none;border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;padding:12px 28px;min-height:48px;cursor:pointer}
+.go:hover{background:var(--navy2)}
+:focus-visible{outline:3px solid #8fb6ff;outline-offset:2px}
+.quick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.quick button{border:1px solid rgba(255,255,255,.45);background:rgba(8,28,70,.35);color:#fff;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;backdrop-filter:blur(6px)}
+.quick button:hover{background:rgba(8,28,70,.6)}
+body.home header{min-height:100vh;align-content:center;padding:40px 0 18vh}
+body.res header{padding:26px 0 8px}
+body.res .logo{font-size:clamp(34px,4.6vw,58px)}
+body.res .club{font-size:clamp(11px,1.2vw,15px);margin-top:10px}
+body.res .tag{font-size:clamp(11px,1vw,13px);margin-top:12px}
+body.res .quick,body.home main{display:none}
+main{padding-bottom:60px}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 12px;font-size:18px}
+.sum q{font-weight:700;quotes:"„" "”"}
+.add{border:1px solid rgba(255,255,255,.6);background:rgba(8,28,70,.5);color:#fff;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px)}
+.add:hover{background:rgba(8,28,70,.75)}
+.tabs{display:flex;align-items:end;gap:6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{display:flex;align-items:center;gap:10px;border:0;border-radius:14px 14px 0 0;padding:14px 24px;min-height:52px;font-weight:700;letter-spacing:.02em;cursor:pointer;background:rgba(10,40,95,.75);color:#fff;white-space:nowrap}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy)}
+.sec{display:flex;align-items:center;gap:14px;margin:26px 0 10px}
+.sec span{display:flex;align-items:center;gap:10px;background:rgba(10,40,95,.8);border-radius:14px;padding:10px 20px;font-weight:700}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.list{display:grid;gap:8px;margin-top:10px}
+.card{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,auto) 250px;align-items:center;gap:22px;background:var(--card);color:var(--ink);border-radius:14px;padding:10px 22px 10px 10px;box-shadow:0 6px 22px rgba(0,10,40,.25)}
+.pic{width:120px;height:76px;border-radius:9px;display:grid;place-items:center;color:#fff}
+.pic svg{width:38px;height:38px}
+.txt{border-left:1px solid #cdd6e3;padding-left:22px}
+.txt h3{margin:0;font-size:19px;line-height:1.25;color:var(--navy)}
+.txt p{margin:3px 0 0;font-size:15px;color:#24324a}
+.txt small{display:block;margin-top:3px;color:var(--muted);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;max-width:340px}
+.tags button{border:0;background:var(--chip);color:#1c2f52;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:500;cursor:pointer}
+.tags button:hover{background:#c4d6ee}
+.ct{border-left:1px solid #cdd6e3;padding-left:22px;display:grid;gap:6px;font-weight:600;font-size:15px}
+.ct a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct a:hover{color:var(--navy2);text-decoration:underline}
+.ct svg{flex:none;color:var(--navy)}
+.del{justify-self:start;border:0;background:none;color:#a3301f;font-size:13px;padding:2px 0;cursor:pointer;text-decoration:underline}
+mark{background:#ffe48a;color:inherit;border-radius:3px;padding:0 1px}
+.empty{background:var(--card);color:var(--ink);border-radius:14px;padding:28px;text-align:center}
+.empty b{color:var(--navy)}
+.note{margin-top:22px;font-size:13px;opacity:.85;text-align:center}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);color:var(--ink);background:#fff;box-shadow:0 30px 80px rgba(0,10,40,.5)}
+dialog::backdrop{background:rgba(4,14,38,.6)}
+dialog form{display:grid;gap:14px;padding:26px}
+dialog h2{margin:0;font:600 24px/1.2 Montserrat,sans-serif;color:var(--navy)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #c5d0e0;border-radius:12px;overflow:hidden}
+.seg label{text-align:center;padding:12px;cursor:pointer;font-weight:600}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--navy);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid #8fb6ff;outline-offset:-3px}
+.f{display:grid;gap:5px;font-size:14px;font-weight:600;color:#33415c}
+.f input,.f select,.f textarea{font-size:16px;font-weight:400;border:1px solid #c5d0e0;border-radius:10px;padding:11px 12px;color:var(--ink);background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:#a3301f;font-size:14px;min-height:1em;margin:0}
+.btns{display:flex;justify-content:flex-end;gap:10px}
+.btns button{min-height:46px;border-radius:999px;padding:0 22px;font-weight:600;cursor:pointer}
+.cancel{background:#fff;border:1px solid #c5d0e0;color:var(--ink)}
+.save{background:var(--navy);border:0;color:#fff}
+@media(max-width:1000px){.card{grid-template-columns:96px minmax(0,1fr);row-gap:10px}.pic{width:96px;height:72px}.tags{grid-column:2;max-width:none}.ct{grid-column:1/-1;border-left:0;border-top:1px solid #cdd6e3;padding:10px 0 2px 8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+@media(max-width:600px){form.search{padding-left:16px}.go{padding:12px 18px}.card{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px 14px 10px 10px}.pic{width:64px;height:64px}.pic svg{width:30px;height:30px}.txt{border:0;padding:0}.tags{grid-column:1/-1}.tabs button{padding:12px 16px}.two{grid-template-columns:1fr}.club{letter-spacing:.22em;gap:10px}}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
+</style>
+</head>
+<body class="home">
+<header class="wrap">
+  <h1 class="logo" id="logo" title="Strona główna">FA NETWORK</h1>
+  <p class="club">PRIVATE FAMILY CLUB</p>
+  <p class="tag">ZNAJDŹ LUDZI, ODKRYJ MOŻLIWOŚCI, BUDUJ RELACJE</p>
+  <form class="search" id="sf" role="search">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input id="q" type="search" placeholder="Czego szukasz?" aria-label="Czego szukasz?" autocomplete="off">
+    <button type="button" class="x" id="clr" aria-label="Wyczyść"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="go">Szukaj</button>
+  </form>
+  <div class="quick" id="quick"></div>
+</header>
+
+<main class="wrap">
+  <div class="sum"><div id="sumTxt"></div><button class="add" id="addBtn">+ Dodaj wpis</button></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="out"></div>
+  <p class="note">Prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
+</main>
+
+<dialog id="dlg">
+  <form id="af" method="dialog" novalidate>
+    <h2>Dodaj wpis</h2>
+    <div class="seg" role="radiogroup" aria-label="Rodzaj wpisu">
+      <label><input type="radio" name="type" value="offer" checked> Oferuję</label>
+      <label><input type="radio" name="type" value="seek"> Szukam</label>
+    </div>
+    <label class="f">Tytuł<input name="title" maxlength="80" placeholder="np. Fotograf rodzinny"></label>
+    <label class="f">Opis<textarea name="desc" rows="3" maxlength="300" placeholder="Krótko: co oferujesz albo czego szukasz"></textarea></label>
+    <div class="two">
+      <label class="f">Kategoria<select name="cat" id="catSel"></select></label>
+      <label class="f">Miasto<input name="city" maxlength="40" placeholder="np. Katowice"></label>
+    </div>
+    <label class="f">Tagi (po przecinku)<input name="tags" maxlength="120" placeholder="np. zdjęcia, sesje, śluby"></label>
+    <div class="two">
+      <label class="f">Telefon<input name="phone" type="tel" maxlength="20"></label>
+      <label class="f">E-mail<input name="email" type="email" maxlength="80"></label>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="btns"><button type="button" class="cancel" id="cancel">Anuluj</button><button class="save">Zapisz wpis</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const IC={
+ med:'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z"/><path d="M12 9v6M9 12h6"/>',
+ law:'<path d="M12 3v18M5 21h14M4 8h16M7 8l-3 6a3 3 0 0 0 6 0Zm10 0-3 6a3 3 0 0 0 6 0Z"/>',
+ fin:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+ home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>',
+ tools:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/>',
+ edu:'<path d="M2 9l10-5 10 5-10 5Z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+ photo:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>',
+ car:'<path d="M3 16v-4l2-5h14l2 5v4H3Z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/><path d="M3 12h18"/>',
+ food:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>',
+ it:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9 9l-2 1.5L9 12M15 9l2 1.5-2 1.5"/>',
+ sport:'<circle cx="14" cy="4.5" r="2"/><path d="M7 21l3-6 3 2v4M6 11l3-3 4 1 2 4 3 1M10 15l2-6"/>',
+ family:'<circle cx="7" cy="6" r="2.2"/><circle cx="17" cy="6" r="2.2"/><circle cx="12" cy="11" r="1.8"/><path d="M4 21v-7a3 3 0 0 1 6 0v7M14 21v-7a3 3 0 0 1 6 0v7M10.5 21v-4a1.5 1.5 0 0 1 3 0v4"/>',
+ other:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>'};
+const CAT={med:['Zdrowie','#1d4f9c','#2f7bd6'],law:['Prawo','#2b2f6b','#5157b8'],fin:['Finanse','#0f4a5a','#1f8aa3'],home:['Nieruchomości','#3a3f8f','#6a74d8'],tools:['Usługi domowe','#3b4a5e','#6d84a3'],edu:['Edukacja','#4b2f7a','#8a62c9'],photo:['Foto i wideo','#123d6b','#3a7fc4'],car:['Motoryzacja','#22313f','#4f6a85'],food:['Gastronomia','#7a3b1d','#c4723e'],it:['IT i technologia','#0d3b66','#2f80c9'],sport:['Sport i wyjazdy','#14507a','#4aa0d8'],family:['Rodzina i dzieci','#2d5b85','#6fa6d6'],other:['Inne','#36475f','#7189ab']};
+
+const SAMPLE=[
+['offer','med','Ortopeda – chirurg urazowy','Konsultacje ortopedyczne, leczenie urazów sportowych, diagnostyka i operacje.','Katowice','ortopedia,urazy sportowe,chirurgia','+48 500 100 201','ortopeda@przyklad.pl'],
+['offer','med','Ortopeda sportowy','Profilaktyka i leczenie kontuzji, powrót do aktywności, konsultacje dla dzieci i młodzieży.','Gliwice','ortopedia,sport,rehabilitacja,dzieci','+48 500 100 202','sport.ortopeda@przyklad.pl'],
+['offer','med','Ortopedia i kręgosłup','Diagnostyka i leczenie schorzeń kręgosłupa, bóle przeciążeniowe, terapie małoinwazyjne.','Kraków','ortopedia,kręgosłup,diagnostyka,leczenie','','kregoslup@przyklad.pl'],
+['offer','med','Ortopeda dziecięcy','Konsultacje i leczenie wad postawy oraz urazów sportowych u dzieci i młodzieży.','Katowice','ortopedia,dzieci,wady postawy,sport','+48 500 100 204','dzieci.ortopeda@przyklad.pl'],
+['offer','med','Fizjoterapeuta z dojazdem','Rehabilitacja po urazach i operacjach, terapia manualna, wizyty domowe.','Tychy','fizjoterapia,rehabilitacja,masaż','+48 500 100 205',''],
+['offer','law','Radca prawny – prawo rodzinne','Sprawy spadkowe, umowy, porady dla firm rodzinnych. Pierwsza rozmowa dla członków klubu bez opłat.','Warszawa','prawnik,spadki,umowy,firma rodzinna','+48 500 100 206','kancelaria@przyklad.pl'],
+['offer','fin','Księgowość dla małych firm','Pełna księgowość, kadry i płace, pomoc przy zakładaniu działalności.','Katowice','księgowa,podatki,działalność,kadry','+48 500 100 207','biuro.rachunkowe@przyklad.pl'],
+['offer','home','Pośrednik nieruchomości','Sprzedaż i wynajem mieszkań na Śląsku, wycena, pomoc przy kredycie.','Katowice','mieszkania,wynajem,sprzedaż,wycena','+48 500 100 208','nieruchomosci@przyklad.pl'],
+['offer','tools','Hydraulik i instalacje','Instalacje wodne i grzewcze, awarie, montaż pomp ciepła.','Chorzów','hydraulik,ogrzewanie,pompa ciepła,remont','+48 500 100 209',''],
+['offer','edu','Korepetycje z matematyki i fizyki','Przygotowanie do matury i egzaminu ósmoklasisty, zajęcia online i stacjonarnie.','online','korepetycje,matematyka,fizyka,matura,dzieci','','korepetycje@przyklad.pl'],
+['offer','photo','Fotograf rodzinny','Sesje rodzinne, chrzty, komunie, reportaże z wyjazdów i imprez.','Bielsko-Biała','fotograf,sesja,zdjęcia,wydarzenia','+48 500 100 211','foto@przyklad.pl'],
+['offer','car','Mechanik – auta osobowe i dostawcze','Serwis, diagnostyka komputerowa, wymiana opon, przeglądy przed wyjazdem.','Mikołów','mechanik,serwis,opony,diagnostyka','+48 500 100 212',''],
+['offer','it','Strony www i sklepy internetowe','Projekt, wykonanie i opieka nad stroną, sklepem lub systemem rezerwacji.','online','strona www,sklep,IT,marketing','+48 500 100 213','www@przyklad.pl'],
+['offer','sport','Instruktor narciarstwa','Lekcje indywidualne i grupowe dla dzieci i dorosłych, wyjazdy w Alpy.','Szczyrk','narty,sport,dzieci,wyjazdy,góry','+48 500 100 214','narty@przyklad.pl'],
+['offer','food','Catering na imprezy rodzinne','Przyjęcia, komunie, urodziny, grill. Menu dla dzieci i wegetariańskie.','Katowice','catering,impreza,komunia,urodziny','+48 500 100 215','catering@przyklad.pl'],
+['seek','med','Szukam ortopedy – konsultacja po kontuzji','Potrzebuję kontaktu do sprawdzonego ortopedy (uraz kolana) – Katowice i okolice.','Katowice','ortopedia,kolano,kontuzja','','kontakt@przyklad.pl'],
+['seek','family','Szukam ortopedy dziecięcego','Szukam polecenia dobrego ortopedy dla dziecka (12 lat) – konsultacja i dalsze leczenie.','','ortopedia,dzieci','+48 500 100 217',''],
+['seek','home','Szukam mieszkania do wynajęcia','Rodzina 2+1 szuka 3 pokoi w Katowicach lub Chorzowie od lutego, na dłużej.','Katowice','mieszkania,wynajem','+48 500 100 218',''],
+['seek','fin','Szukam księgowej dla start-upu','Jednoosobowa działalność usługowa, potrzebuję stałej obsługi od nowego roku.','online','księgowa,działalność,podatki','','startup@przyklad.pl'],
+['seek','edu','Szukam korepetytora z angielskiego','Dla syna, 2 klasa liceum, 2 razy w tygodniu, najlepiej online.','online','korepetycje,angielski,dzieci','+48 500 100 220',''],
+['seek','sport','Szukam ekipy na wyjazd narciarski','Szukamy 1–2 rodzin z dziećmi na wspólny wyjazd w ferie (Dolomity).','','narty,wyjazdy,góry,dzieci','','ferie@przyklad.pl'],
+['seek','tools','Szukam elektryka do remontu','Wymiana instalacji w mieszkaniu 60 m², termin styczeń.','Gliwice','elektryk,remont','+48 500 100 222','']
+].map((r,i)=>({id:'s'+i,type:r[0],cat:r[1],title:r[2],desc:r[3],city:r[4],tags:r[5].split(','),phone:r[6],email:r[7]}));
+
+const KEY='fa-network-entries-v1';
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+let mine=load();
+const all=()=>[...mine,...SAMPLE];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
+const ico=(k,w)=>`<svg width="${w||24}" height="${w||24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||IC.other}</svg>`;
+const I_PH='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1Z"/></svg>';
+const I_ML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+const I_BAG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18"/></svg>';
+const I_SR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>';
+
+let query='',tab='all';
+
+function terms(q){return norm(q).split(/\s+/).filter(Boolean)}
+function matches(e,ts){
+  if(!ts.length) return true;
+  const hay=norm([e.title,e.desc,e.city,e.tags.join(' '),CAT[e.cat]?.[0]].join(' '));
+  return ts.every(t=>hay.includes(t));
+}
+function hl(text,ts){
+  let s=esc(text);
+  if(!ts.length) return s;
+  const n=norm(text);const marks=[];
+  ts.forEach(t=>{let i=n.indexOf(t);while(i>-1){marks.push([i,i+t.length]);i=n.indexOf(t,i+t.length)}});
+  if(!marks.length) return s;
+  marks.sort((a,b)=>a[0]-b[0]);
+  let out='',p=0;
+  for(const [a,b] of marks){if(a<p) continue;out+=esc(text.slice(p,a))+'<mark>'+esc(text.slice(a,b))+'</mark>';p=b}
+  return out+esc(text.slice(p));
+}
+function card(e,ts){
+  const c=CAT[e.cat]||CAT.other;
+  const ct=[e.phone&&`<a href="tel:${esc(e.phone.replace(/\s/g,''))}">${I_PH}<span>${esc(e.phone)}</span></a>`,e.email&&`<a href="mailto:${esc(e.email)}">${I_ML}<span>${esc(e.email)}</span></a>`].filter(Boolean).join('');
+  return `<article class="card">
+    <div class="pic" style="background:linear-gradient(135deg,${c[1]},${c[2]})" title="${esc(c[0])}">${ico(e.cat,38)}</div>
+    <div class="txt"><h3>${hl(e.title,ts)}</h3><p>${hl(e.desc,ts)}</p><small>${esc(c[0])}${e.city?' · '+esc(e.city):''}</small></div>
+    <div class="tags">${e.tags.filter(Boolean).slice(0,4).map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <div class="ct">${ct||'<span>Kontakt przez klub</span>'}${e.mine?`<button class="del" data-del="${esc(e.id)}">Usuń mój wpis</button>`:''}</div>
+  </article>`;
+}
+function render(){
+  const ts=terms(query);
+  const hits=all().filter(e=>matches(e,ts));
+  const off=hits.filter(e=>e.type==='offer'),sk=hits.filter(e=>e.type==='seek');
+  $('sumTxt').innerHTML=query?`Wyniki dla: <q>${esc(query)}</q> (${hits.length})`:`Wszystkie wpisy (${hits.length})`;
+  const T=[['all','Wszystkie',hits.length,''],['offer','OFERUJĘ',off.length,I_BAG],['seek','SZUKAM',sk.length,I_SR]];
+  $('tabs').innerHTML=T.map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${tab===t[0]}">${t[3]}${t[1]} (${t[2]})</button>`).join('');
+  const list=a=>a.length?`<div class="list">${a.map(e=>card(e,ts)).join('')}</div>`:`<div class="empty list">Brak wpisów w tej zakładce. <b>Dodaj wpis</b>, a inni członkowie klubu go zobaczą.</div>`;
+  let html='';
+  if(!hits.length) html=`<div class="empty" style="margin-top:12px">Nic nie znaleziono dla <b>„${esc(query)}”</b>. Spróbuj innego słowa albo <b>dodaj wpis „Szukam”</b>, żeby inni mogli Ci pomóc.</div>`;
+  else if(tab==='all') html=`<div class="sec"><span>${I_BAG}OFERUJĘ (${off.length})</span></div>${list(off)}<div class="sec"><span>${I_SR}SZUKAM (${sk.length})</span></div>${list(sk)}`;
+  else html=list(tab==='offer'?off:sk);
+  $('out').innerHTML=html;
+  $('clr').classList.toggle('on',!!$('q').value);
+}
+function search(q){
+  query=q.trim();$('q').value=query;
+  document.body.className='res';tab='all';render();
+  try{history.replaceState(null,'',query?'#'+encodeURIComponent(query).replace(/%20/g,'-'):'#wszystkie')}catch(e){}
+}
+function home(){query='';$('q').value='';document.body.className='home';$('clr').classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){};$('q').focus()}
+
+$('quick').innerHTML=['ortopeda','księgowa','mieszkania','korepetycje','narty','fotograf'].map(t=>`<button type="button" data-q="${t}">${t}</button>`).join('')+'<button type="button" data-q="">Pokaż wszystko</button>';
+$('catSel').innerHTML=Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+
+$('sf').addEventListener('submit',ev=>{ev.preventDefault();search($('q').value)});
+$('q').addEventListener('input',()=>{$('clr').classList.toggle('on',!!$('q').value);if(document.body.className==='res'){query=$('q').value.trim();render()}});
+$('clr').addEventListener('click',()=>{$('q').value='';if(document.body.className==='res'){query='';render()};$('clr').classList.remove('on');$('q').focus()});
+$('logo').addEventListener('click',home);
+$('quick').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b) search(b.dataset.q)});
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
+$('out').addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-tag]');if(t){search(t.dataset.tag);window.scrollTo({top:0,behavior:'smooth'});return}
+  const d=ev.target.closest('[data-del]');if(d){mine=mine.filter(e=>e.id!==d.dataset.del);store(mine);render()}
+});
+
+const dlg=$('dlg'),af=$('af');
+$('addBtn').addEventListener('click',()=>{af.reset();$('err').textContent='';dlg.showModal()});
+$('cancel').addEventListener('click',()=>dlg.close());
+af.addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const f=new FormData(af),g=k=>String(f.get(k)||'').trim();
+  if(!g('title')){$('err').textContent='Wpisz tytuł.';return}
+  if(!g('phone')&&!g('email')){$('err').textContent='Podaj telefon albo e-mail, żeby można było się z Tobą skontaktować.';return}
+  if(g('email')&&!/^\S+@\S+\.\S+$/.test(g('email'))){$('err').textContent='Sprawdź adres e-mail.';return}
+  const e={id:'m'+Date.now(),mine:true,type:g('type')||'offer',cat:g('cat')||'other',title:g('title'),desc:g('desc'),city:g('city'),tags:g('tags').split(',').map(s=>s.trim()).filter(Boolean),phone:g('phone'),email:g('email')};
+  mine.unshift(e);store(mine);dlg.close();
+  query='';$('q').value='';tab=e.type;document.body.className='res';render();
+});
+
+const h=decodeURIComponent(location.hash.slice(1)||'');
+if(h) search(h==='wszystkie'?'':h.replace(/-/g,' '));
+}
+</script>
+</body>
+</html>
