@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FA Network</title>
-<meta name="claude:search" content="Prototyp serwisu FA Network, prywatnego klubu rodzinnego: wyszukiwarka ludzi, usług i potrzeb członków. Wpisujesz, czego szukasz, i widzisz wpisy w zakładkach Oferuję i Szukam z opisem, tagami i kontaktem. Ciemnoniebieskie tło z górami we mgle, białe karty wyników. Formularz Dołącz pozwala dodać swój wpis i zdecydować, które dane są widoczne.">
+<meta name="claude:search" content="Prototyp serwisu FA Network, prywatnego klubu rodzinnego: baza kontaktów członków. Wpisujesz, kogo szukasz, i widzisz pasujące kontakty z opisem, tagami i danymi kontaktowymi. Ciemnoniebieskie tło z górami we mgle, białe karty wyników. Formularz Dołącz pozwala dodać swój wpis i zdecydować, które dane są widoczne.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="alternate icon" href="favicon.ico">
@@ -19,7 +19,7 @@ VOICE: spokojny, elegancki, prywatny klub; mało kolorów, dużo powietrza.
 IDEA: wyszukiwarka jak szczyt nad mgłą: jedno pole, z którego widać całą sieć ludzi.
 PICTURE: zdjęcie gór na całym ekranie; na nim jasne karty wyników.
 COLOUR and TYPE: granat nocy #0b2350, biel kart, akcent lodowy błękit #cfe0f5; Montserrat w logo, Inter w treści.
-LAYOUT: start = logo + pole wyszukiwania na środku; wyniki = kompaktowy nagłówek, zakładki, lista kart do 1240px.
+LAYOUT: start = logo + pole wyszukiwania na środku; wyniki = kompaktowy nagłówek, lista kart do 1240px.
 */
 :root{color-scheme:light dark;--navy:#0b2350;--navy2:#123a7a;--ink:#0d1b33;--muted:#4a5a75;--card:rgba(255,255,255,.95);--chip:#dbe6f4;--line:rgba(255,255,255,.55)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -202,10 +202,9 @@ main.wrap{max-width:1100px}
 
 <main class="wrap" id="main">
   <div class="sum"><div id="sumTxt"></div><button class="add" id="addBtn">+ Dołącz do sieci</button></div>
-  <div class="tabs" role="tablist" id="tabs"></div>
   <div id="okbar"></div>
   <div id="out"></div>
-  <p class="note">FA Network v0.7 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
+  <p class="note">FA Network v0.8 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
 </main>
 
 <section class="wrap join" id="join" aria-labelledby="jt">
@@ -292,14 +291,7 @@ const SAMPLE=[
 ['offer','car','Mechanik – auta osobowe i dostawcze','Serwis, diagnostyka komputerowa, wymiana opon, przeglądy przed wyjazdem.','Mikołów','mechanik,serwis,opony,diagnostyka','+48 500 100 212',''],
 ['offer','it','Strony www i sklepy internetowe','Projekt, wykonanie i opieka nad stroną, sklepem lub systemem rezerwacji.','online','strona www,sklep,IT,marketing','+48 500 100 213','www@przyklad.pl'],
 ['offer','sport','Instruktor narciarstwa','Lekcje indywidualne i grupowe dla dzieci i dorosłych, wyjazdy w Alpy.','Szczyrk','narty,sport,dzieci,wyjazdy,góry','+48 500 100 214','narty@przyklad.pl'],
-['offer','food','Catering na imprezy rodzinne','Przyjęcia, komunie, urodziny, grill. Menu dla dzieci i wegetariańskie.','Katowice','catering,impreza,komunia,urodziny','+48 500 100 215','catering@przyklad.pl'],
-['seek','med','Szukam ortopedy – konsultacja po kontuzji','Potrzebuję kontaktu do sprawdzonego ortopedy (uraz kolana) – Katowice i okolice.','Katowice','ortopedia,kolano,kontuzja','','kontakt@przyklad.pl'],
-['seek','family','Szukam ortopedy dziecięcego','Szukam polecenia dobrego ortopedy dla dziecka (12 lat) – konsultacja i dalsze leczenie.','','ortopedia,dzieci','+48 500 100 217',''],
-['seek','home','Szukam mieszkania do wynajęcia','Rodzina 2+1 szuka 3 pokoi w Katowicach lub Chorzowie od lutego, na dłużej.','Katowice','mieszkania,wynajem','+48 500 100 218',''],
-['seek','fin','Szukam księgowej dla start-upu','Jednoosobowa działalność usługowa, potrzebuję stałej obsługi od nowego roku.','online','księgowa,działalność,podatki','','startup@przyklad.pl'],
-['seek','edu','Szukam korepetytora z angielskiego','Dla syna, 2 klasa liceum, 2 razy w tygodniu, najlepiej online.','online','korepetycje,angielski,dzieci','+48 500 100 220',''],
-['seek','sport','Szukam ekipy na wyjazd narciarski','Szukamy 1–2 rodzin z dziećmi na wspólny wyjazd w ferie (Dolomity).','','narty,wyjazdy,góry,dzieci','','ferie@przyklad.pl'],
-['seek','tools','Szukam elektryka do remontu','Wymiana instalacji w mieszkaniu 60 m², termin styczeń.','Gliwice','elektryk,remont','+48 500 100 222','']
+['offer','food','Catering na imprezy rodzinne','Przyjęcia, komunie, urodziny, grill. Menu dla dzieci i wegetariańskie.','Katowice','catering,impreza,komunia,urodziny','+48 500 100 215','catering@przyklad.pl']
 ].map((r,i)=>({id:'s'+i,type:r[0],cat:r[1],title:r[2],desc:r[3],city:r[4],tags:r[5].split(','),phone:r[6],email:r[7],name:NAMES[i]||'',hide:HIDE.includes(i),mode:FORM.includes(i)?'form':'show'}));
 SAMPLE.unshift({id:'s-bomb',type:'offer',cat:'other',name:'Bombardino',hide:false,mode:'show',title:'Detektyw',desc:'Dyskretne sprawy rodzinne i biznesowe. Ustalam, wyjaśniam, odzyskuję.',city:'',tags:['wymuszenia','haracz'],phone:'+48 500 000 007',email:'bombardino@gmail.com'});
 
@@ -330,10 +322,8 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const ico=(k,w)=>`<svg width="${w||24}" height="${w||24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||IC.other}</svg>`;
 const I_PH='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1Z"/></svg>';
 const I_ML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
-const I_BAG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18"/></svg>';
-const I_SR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>';
 
-let query='',tab='all';
+let query='';
 
 // rdzeń słowa: obcina końcówkę, żeby „ortopeda” znalazło też „ortopedy” i „ortopedia”
 const stem=t=>t.length>=8?t.slice(0,-2):t.length>=5?t.slice(0,-1):t;
@@ -370,21 +360,15 @@ function card(e,ts){
 function render(){
   const ts=terms(query);
   const hits=all().filter(e=>matches(e,ts));
-  const off=hits.filter(e=>e.type==='offer'),sk=hits.filter(e=>e.type==='seek');
-  $('sumTxt').innerHTML=query?`Wyniki dla: <q>${esc(query)}</q> (${hits.length})`:`Wszystkie wpisy (${hits.length})`;
-  const T=[['all','Wszystkie',hits.length,''],['offer','OFERUJĘ',off.length,I_BAG],['seek','SZUKAM',sk.length,I_SR]];
-  $('tabs').innerHTML=T.map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${tab===t[0]}">${t[3]}${t[1]} (${t[2]})</button>`).join('');
-  const list=a=>a.length?`<div class="list">${a.map(e=>card(e,ts)).join('')}</div>`:`<div class="empty list">Brak wpisów w tej zakładce. <b>Dodaj wpis</b>, a inni członkowie klubu go zobaczą.</div>`;
-  let html='';
-  if(!hits.length) html=`<div class="empty" style="margin-top:12px">Nic nie znaleziono dla <b>„${esc(query)}”</b>. Spróbuj innego słowa albo <b>dodaj wpis „Szukam”</b>, żeby inni mogli Ci pomóc.</div>`;
-  else if(tab==='all') html=`<div class="sec"><span>${I_BAG}OFERUJĘ (${off.length})</span></div>${list(off)}<div class="sec"><span>${I_SR}SZUKAM (${sk.length})</span></div>${list(sk)}`;
-  else html=list(tab==='offer'?off:sk);
+  $('sumTxt').innerHTML=query?`Wyniki dla: <q>${esc(query)}</q> (${hits.length})`:`Wszystkie kontakty (${hits.length})`;
+  const html=hits.length?`<div class="list">${hits.map(e=>card(e,ts)).join('')}</div>`
+    :`<div class="empty" style="margin-top:12px">Nic nie znaleziono dla <b>„${esc(query)}”</b>. Spróbuj innego słowa.</div>`;
   $('out').innerHTML=html;
   $('clr').classList.toggle('on',!!$('q').value);
 }
 function search(q){
   query=q.trim();$('q').value=query;
-  document.body.className='res';tab='all';$('okbar').innerHTML='';render();
+  document.body.className='res';$('okbar').innerHTML='';render();
   try{history.replaceState(null,'',query?'#'+encodeURIComponent(query).replace(/%20/g,'-'):'#wszystkie')}catch(e){}
 }
 function home(){query='';$('q').value='';document.body.className='home';$('okbar').innerHTML='';$('clr').classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){};$('q').focus()}
@@ -395,7 +379,6 @@ $('q').addEventListener('input',()=>{$('clr').classList.toggle('on',!!$('q').val
 $('clr').addEventListener('click',()=>{$('q').value='';if(document.body.className==='res'){query='';render()};$('clr').classList.remove('on');$('q').focus()});
 $('logo').addEventListener('click',home);
 $('all').addEventListener('click',()=>search(''));
-$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
 $('out').addEventListener('click',ev=>{
   const t=ev.target.closest('[data-tag]');if(t){search(t.dataset.tag);window.scrollTo({top:0,behavior:'smooth'});return}
   const m=ev.target.closest('[data-msg]');if(m){openMsg(m.dataset.msg);return}
@@ -441,7 +424,7 @@ jf.addEventListener('submit',ev=>{
   if(!sp.length) return err('Dodaj przynajmniej jedną specjalizację.');
   if(!/^\S+@\S+\.\S+$/.test(g('email'))) return err('Podaj poprawny adres e-mail.');
   const e={id:'m'+Date.now(),mine:true,type:'offer',cat:'other',name:g('name'),hide:f.get('showName')!=='on',spec:sp,title:sp.join(' · '),tags:tg,desc:g('desc'),city:g('city'),email:g('email'),phone:g('phone'),showEmail:f.get('showEmail')==='on',showPhone:f.get('showPhone')==='on'};
-  const done=t=>{query='';$('q').value='';tab='offer';document.body.className='res';render();window.scrollTo(0,0);
+  const done=t=>{query='';$('q').value='';document.body.className='res';render();window.scrollTo(0,0);
     $('okbar').innerHTML='<p class="okbar">'+t+'</p>';try{history.replaceState(null,'','#wszystkie')}catch(x){}};
   if(!API){mine.unshift(e);store(mine);return done('Gotowe, Twój wpis jest na liście (na razie widzisz go tylko Ty, w tej przeglądarce).')}
   const btn=jf.querySelector('.prim');btn.disabled=true;err('Zapisuję…');
