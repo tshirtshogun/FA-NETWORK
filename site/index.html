@@ -204,7 +204,7 @@ main.wrap{max-width:1100px}
   <div class="sum"><div id="sumTxt"></div><button class="add" id="addBtn">+ Dołącz do sieci</button></div>
   <div id="okbar"></div>
   <div id="out"></div>
-  <p class="note">FA Network v0.8 · prototyp. Wpisy i dane kontaktowe są przykładowe. Dodane przez Ciebie wpisy zapisują się tylko w tej przeglądarce.</p>
+  <p class="note">FA Network v0.9 · prywatny klub rodzinny. Ukryte dane kontaktowe nie są nigdzie pokazywane.</p>
 </main>
 
 <section class="wrap join" id="join" aria-labelledby="jt">
@@ -238,7 +238,7 @@ main.wrap{max-width:1100px}
       <div class="jbtns"><button type="button" class="ghost" id="jcancel">Anuluj</button><button class="prim">Dołącz</button></div>
     </form>
   </div>
-  <p class="note">Prototyp: wpis zapisuje się tylko w tej przeglądarce, a wysyłanie wiadomości zadziała po podłączeniu serwera.</p>
+  <p class="note">Twój wpis pojawi się na liście od razu po zapisaniu. Ukryty e-mail i telefon nie są nigdzie pokazywane.</p>
 </section>
 <dialog id="mdlg">
   <form id="mf" method="dialog" novalidate>
@@ -300,10 +300,10 @@ const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return A
 const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
 const split=a=>(a||[]).flatMap(x=>String(x).split(/[,;]/)).map(x=>x.trim()).filter(Boolean);
 let mine=load().map(e=>({...e,tags:split(e.tags),...(e.spec?{spec:split(e.spec).slice(0,3)}:{})}));
-// Adres aplikacji Google Apps Script (arkusz „FA Network – baza członków”). Pusty = tryb prototypu (dane przykładowe + zapis w przeglądarce).
-const API='';
+// Adres API w n8n (workflow „FA Network – API”, arkusz „FA Network – baza członków”). Pusty = tryb prototypu (dane przykładowe + zapis w przeglądarce).
+const API='https://robert155-20155.wykr.es/webhook/fa-network';
 let remote=null;
-const all=()=>remote?remote:[...mine,...SAMPLE];
+const all=()=>API?(remote||[]):[...mine,...SAMPLE];
 async function api(body){
   const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});
   const j=await r.json();if(!j.ok) throw new Error(j.error||'Błąd serwera');return j;
@@ -311,7 +311,7 @@ async function api(body){
 async function loadRemote(){
   if(!API) return;
   try{const r=await fetch(API+'?action=list');const j=await r.json();if(j.ok){remote=j.entries;if(document.body.className==='res') render()}}
-  catch(e){console.warn('FA Network: nie udało się pobrać listy',e)}
+  catch(e){console.warn('FA Network: nie udało się pobrać listy',e);remote=[];$('okbar').innerHTML='<p class="okbar">Nie udało się pobrać listy kontaktów. Odśwież stronę za chwilę.</p>';if(document.body.className==='res') render()}
 }
 const ttl=e=>e.spec&&e.spec.length?e.spec.join(' · '):e.title;
 const vis=(e,k)=>e[k]??(e.mode!=='form');
@@ -358,11 +358,13 @@ function card(e,ts){
   </article>`;
 }
 function render(){
+  if(API&&remote===null){$('sumTxt').textContent='Wczytuję kontakty…';$('out').innerHTML='';return}
   const ts=terms(query);
   const hits=all().filter(e=>matches(e,ts));
   $('sumTxt').innerHTML=query?`Wyniki dla: <q>${esc(query)}</q> (${hits.length})`:`Wszystkie kontakty (${hits.length})`;
   const html=hits.length?`<div class="list">${hits.map(e=>card(e,ts)).join('')}</div>`
-    :`<div class="empty" style="margin-top:12px">Nic nie znaleziono dla <b>„${esc(query)}”</b>. Spróbuj innego słowa.</div>`;
+    :query?`<div class="empty" style="margin-top:12px">Nic nie znaleziono dla <b>„${esc(query)}”</b>. Spróbuj innego słowa.</div>`
+    :`<div class="empty" style="margin-top:12px">Na razie nikt się nie wpisał. <b>Dołącz jako pierwszy.</b></div>`;
   $('out').innerHTML=html;
   $('clr').classList.toggle('on',!!$('q').value);
 }
