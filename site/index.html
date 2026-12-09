@@ -127,6 +127,13 @@ main{padding-bottom:60px}
 .msg{display:inline-flex;align-items:center;gap:9px;justify-self:start;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
 .msg:hover{background:var(--navy2)}
 .ct .msg svg{color:#fff}
+.msgw{position:relative;justify-self:start;display:grid;gap:5px}
+.msgw .tip{position:absolute;bottom:calc(100% + 10px);right:0;width:240px;padding:9px 12px;border-radius:10px;background:#0b1f45;color:#fff;font-size:12.5px;font-weight:500;line-height:1.4;box-shadow:0 8px 24px rgba(0,10,40,.35);opacity:0;visibility:hidden;transform:translateY(4px);transition:.15s;pointer-events:none;z-index:5}
+.msgw .tip::after{content:"";position:absolute;top:100%;right:28px;border:6px solid transparent;border-top-color:#0b1f45}
+.msgw:hover .tip,.msgw:focus-within .tip{opacity:1;visibility:visible;transform:none}
+.msgw small{display:none;color:#5a6a85;font-size:12px;font-weight:500;line-height:1.35}
+@media (hover:none){.msgw .tip{display:none}.msgw small{display:block}}
+@media(max-width:1000px){.msgw .tip{right:auto;left:0}.msgw .tip::after{right:auto;left:28px}}
 .chk{display:flex;align-items:center;gap:10px;font-size:14px;color:#33415c;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:#0b2350}
 .ok{background:#eef3fb;border-radius:12px;padding:14px;font-size:14px;color:#24324a;margin:0}
@@ -348,7 +355,7 @@ function card(e,ts){
   const c=CAT[e.cat]||CAT.other;
   const who=`<div class="who">${e.hide||!e.name?'':`<b>${hl(e.name,ts)}</b>`}${e.city?`<span>${esc(e.city)}</span>`:''}</div>`;
   const sp=vis(e,'showPhone')&&e.phone,se=vis(e,'showEmail')&&e.email,hidden=e.canMessage??((e.phone&&!sp)||(e.email&&!se));
-  const ct=[sp&&`<a href="tel:${esc(e.phone.replace(/\s/g,''))}">${I_PH}<span>${esc(e.phone)}</span></a>`,se&&`<a href="mailto:${esc(e.email)}">${I_ML}<span>${esc(e.email)}</span></a>`,hidden&&`<button type="button" class="msg" data-msg="${esc(e.id)}">${I_ML}Wyślij wiadomość</button>`].filter(Boolean).join('');
+  const ct=[sp&&`<a href="tel:${esc(e.phone.replace(/\s/g,''))}">${I_PH}<span>${esc(e.phone)}</span></a>`,se&&`<a href="mailto:${esc(e.email)}">${I_ML}<span>${esc(e.email)}</span></a>`,hidden&&`<span class="msgw"><button type="button" class="msg" data-msg="${esc(e.id)}" aria-describedby="tip-${esc(e.id)}">${I_ML}Wyślij wiadomość</button><span class="tip" role="tooltip" id="tip-${esc(e.id)}">Wiadomość trafi na prywatny adres e-mail tej osoby. Ten adres nie jest nigdzie pokazywany, także Tobie.</span><small>Trafi na prywatny e-mail tej osoby, którego nie widać na liście.</small></span>`].filter(Boolean).join('');
   const sm=e.spec?'':c[0];
   return `<article class="card">
     ${who}
@@ -441,7 +448,7 @@ const mdlg=$('mdlg'),mf=$('mf');
 function openMsg(id){
   const e=all().find(x=>x.id===id);if(!e) return;
   mf.reset();mf.dataset.id=id;$('merr').textContent='';$('msend').disabled=false;
-  $('mto').textContent='Do: '+(e.hide||!e.name?'autor wpisu':e.name)+' · '+ttl(e);
+  $('mto').textContent='Do: '+(e.hide||!e.name?'autor wpisu':e.name)+' · '+ttl(e)+'. Wiadomość trafi na prywatny e-mail tej osoby, którego nie widać na liście.';
   mdlg.showModal();
 }
 $('mcancel').addEventListener('click',()=>mdlg.close());
